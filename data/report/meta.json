@@ -1,0 +1,465 @@
+{
+ "generated_at": "2026-12-18T21:09:03+00:00",
+ "methodology_version": "0.5.0",
+ "run_id": "20261218T210808Z-d8be36ee",
+ "run_at": "2026-12-18T21:08:08+00:00",
+ "config_hash": "d8be36ee36bd9a60392ba77e8caddf40c5ba78d1cc3994d492d6592416e356f3",
+ "uncertainty_band_m": 0.1,
+ "aoi": "holbaek_kommune",
+ "kommune": "Holbæk",
+ "kommunekode": "0316",
+ "n_records": 68696,
+ "statuses": [
+  "exposed",
+  "not_exposed",
+  "unknown",
+  "protected"
+ ],
+ "classes": [
+  "sea_reached",
+  "low_lying_unconnected",
+  "not_assessed_over_water",
+  "not_exposed",
+  "unknown"
+ ],
+ "sea_reach": {
+  "source": "hpl",
+  "attribution": "Havvand på Land, DMI, Kort og Grunddata (tidl. Klimadatastyrelsen), CC BY 4.0",
+  "fingerprint": "231039a9e454",
+  "near_m": 0.8,
+  "steps": [
+   1.7,
+   1.8,
+   1.9,
+   2.0,
+   2.2,
+   2.4,
+   2.8,
+   2.9,
+   3.0,
+   3.1
+  ],
+  "scenario_rule": "up",
+  "scenario_steps": {
+   "storm_surge_20y_now": 1.8,
+   "storm_surge_50y_now": 1.9,
+   "storm_surge_bodil_now": 2.0,
+   "storm_surge_20y_2070": 2.2,
+   "storm_surge_50y_2070": 2.4,
+   "storm_surge_20y_2120": 2.9,
+   "storm_surge_50y_2120": 3.0,
+   "storm_surge_bodil_2120": 3.1
+  },
+  "classes": [
+   "sea_reached",
+   "low_lying_unconnected",
+   "not_assessed_over_water",
+   "not_exposed",
+   "unknown"
+  ],
+  "counts": {
+   "storm_surge_20y_now": {
+    "all": {
+     "sea_reached": 588,
+     "low_lying_unconnected": 632,
+     "not_assessed_over_water": 4,
+     "not_exposed": 84057,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 27,
+     "low_lying_unconnected": 112,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22947,
+     "unknown": 0
+    }
+   },
+   "storm_surge_50y_now": {
+    "all": {
+     "sea_reached": 746,
+     "low_lying_unconnected": 687,
+     "not_assessed_over_water": 4,
+     "not_exposed": 83844,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 60,
+     "low_lying_unconnected": 118,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22908,
+     "unknown": 0
+    }
+   },
+   "storm_surge_bodil_now": {
+    "all": {
+     "sea_reached": 1031,
+     "low_lying_unconnected": 663,
+     "not_assessed_over_water": 4,
+     "not_exposed": 83583,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 109,
+     "low_lying_unconnected": 119,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22858,
+     "unknown": 0
+    }
+   },
+   "storm_surge_20y_2070": {
+    "all": {
+     "sea_reached": 1454,
+     "low_lying_unconnected": 774,
+     "not_assessed_over_water": 4,
+     "not_exposed": 83049,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 176,
+     "low_lying_unconnected": 119,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22791,
+     "unknown": 0
+    }
+   },
+   "storm_surge_50y_2070": {
+    "all": {
+     "sea_reached": 1891,
+     "low_lying_unconnected": 831,
+     "not_assessed_over_water": 4,
+     "not_exposed": 82555,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 232,
+     "low_lying_unconnected": 110,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22744,
+     "unknown": 0
+    }
+   },
+   "storm_surge_20y_2120": {
+    "all": {
+     "sea_reached": 4386,
+     "low_lying_unconnected": 152,
+     "not_assessed_over_water": 4,
+     "not_exposed": 80739,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 462,
+     "low_lying_unconnected": 25,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22599,
+     "unknown": 0
+    }
+   },
+   "storm_surge_50y_2120": {
+    "all": {
+     "sea_reached": 4769,
+     "low_lying_unconnected": 87,
+     "not_assessed_over_water": 4,
+     "not_exposed": 80421,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 496,
+     "low_lying_unconnected": 20,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22570,
+     "unknown": 0
+    }
+   },
+   "storm_surge_bodil_2120": {
+    "all": {
+     "sea_reached": 5035,
+     "low_lying_unconnected": 86,
+     "not_assessed_over_water": 4,
+     "not_exposed": 80156,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 524,
+     "low_lying_unconnected": 19,
+     "not_assessed_over_water": 4,
+     "not_exposed": 22543,
+     "unknown": 0
+    }
+   }
+  }
+ },
+ "horizons": [
+  "now",
+  "2070",
+  "2120"
+ ],
+ "scenarios": [
+  {
+   "id": "storm_surge_20y_now",
+   "hazard": "storm_surge",
+   "event": "20-year storm surge",
+   "horizon": "now",
+   "return_period_years": 20,
+   "water_level_m": 1.72,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_50y_now",
+   "hazard": "storm_surge",
+   "event": "50-year storm surge",
+   "horizon": "now",
+   "return_period_years": 50,
+   "water_level_m": 1.85,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_bodil_now",
+   "hazard": "storm_surge",
+   "event": "Storm Bodil (Dec 2013) equivalent",
+   "horizon": "now",
+   "return_period_years": 100,
+   "water_level_m": 1.94,
+   "source": "Measured at Holbæk Dec 2013; now classed as ~100-year event"
+  },
+  {
+   "id": "storm_surge_20y_2070",
+   "hazard": "storm_surge",
+   "event": "20-year storm surge",
+   "horizon": "2070",
+   "return_period_years": 20,
+   "water_level_m": 2.18,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_50y_2070",
+   "hazard": "storm_surge",
+   "event": "50-year storm surge",
+   "horizon": "2070",
+   "return_period_years": 50,
+   "water_level_m": 2.31,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_20y_2120",
+   "hazard": "storm_surge",
+   "event": "20-year storm surge",
+   "horizon": "2120",
+   "return_period_years": 20,
+   "water_level_m": 2.84,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_50y_2120",
+   "hazard": "storm_surge",
+   "event": "50-year storm surge",
+   "horizon": "2120",
+   "return_period_years": 50,
+   "water_level_m": 2.97,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_bodil_2120",
+   "hazard": "storm_surge",
+   "event": "Storm Bodil equivalent",
+   "horizon": "2120",
+   "return_period_years": 100,
+   "water_level_m": 3.06,
+   "source": "Derived: 1.94 m + 1.12 m mean sea level rise by 2120"
+  }
+ ],
+ "sources": {
+  "dhm": {
+   "source": "dhm",
+   "dataset": "dhm_terraen",
+   "resolution_m": 0.4,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 222
+  },
+  "dhm_screen": {
+   "source": "dhm_screen",
+   "dataset": "dhm_terraen",
+   "resolution_m": 10.0,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 685
+  },
+  "buildings": {
+   "source": "buildings",
+   "dataset": "geodkv_v001:bygning_current",
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 685
+  },
+  "bbr": {
+   "source": "bbr",
+   "dataset": "bbr_v001:bygning_current",
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 685
+  },
+  "dar": {
+   "source": "dar",
+   "dataset": null,
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 293
+  },
+  "kommune": {
+   "source": "kommune",
+   "dataset": "dagi_v001:kommuneinddeling_current",
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 1
+  },
+  "hpl": {
+   "source": "hpl",
+   "dataset": null,
+   "resolution_m": 0.4,
+   "observed": null,
+   "fetched_from": "2026-12-16",
+   "fetched_to": "2026-12-16",
+   "n_files": 2220
+  }
+ },
+ "source_lineage": {
+  "bbr": {
+   "fingerprint": "1f14dd6276fd",
+   "observed_at": "2026-12-16T15:56:20+00:00"
+  },
+  "bluespot": {
+   "fingerprint": "8c662d652bd3",
+   "observed_at": null
+  },
+  "buildings": {
+   "fingerprint": "4eccb9d25596",
+   "observed_at": "2026-12-16T15:52:41+00:00"
+  },
+  "dar": {
+   "fingerprint": "26dc66a6756b",
+   "observed_at": "2026-12-16T19:08:48+00:00"
+  },
+  "dhm": {
+   "fingerprint": "3c9c321bb856",
+   "observed_at": "2026-12-16T18:33:40+00:00"
+  },
+  "dhm_screen": {
+   "fingerprint": "56b8204a91e5",
+   "observed_at": "2026-12-16T15:50:44+00:00"
+  },
+  "flow": {
+   "fingerprint": "b7b5422e18f8",
+   "observed_at": null
+  },
+  "hpl": {
+   "fingerprint": "231039a9e454",
+   "observed_at": "2026-12-16T19:08:06+00:00"
+  },
+  "kommune": {
+   "fingerprint": "6d31b4103a83",
+   "observed_at": "2026-12-16T15:48:48+00:00"
+  }
+ },
+ "shards": {
+  "hash": "sha256",
+  "input": "building id, utf-8",
+  "chars": 2,
+  "path": "{shard}.json",
+  "n_files": 256
+ },
+ "rain": {
+  "rule": {
+   "min_component_area_m2": 400.0,
+   "near_m": 0.8,
+   "attribution": "Bluespot ekstremregn, DMI, Kort og Grunddata, CC BY 4.0"
+  },
+  "events": [
+   {
+    "id": "pluvial_20y_now",
+    "event": "20-year cloudburst",
+    "horizon": "now",
+    "return_period_years": 20,
+    "rain_mm": 36.4,
+    "step_mm": 45,
+    "in_report": true
+   },
+   {
+    "id": "pluvial_100y_now",
+    "event": "100-year cloudburst",
+    "horizon": "now",
+    "return_period_years": 100,
+    "rain_mm": 53.0,
+    "step_mm": 60,
+    "in_report": true
+   },
+   {
+    "id": "pluvial_100y_2120",
+    "event": "100-year cloudburst",
+    "horizon": "2120",
+    "return_period_years": 100,
+    "rain_mm": 98.1,
+    "step_mm": 105,
+    "in_report": true
+   }
+  ],
+  "classes": [
+   "rain_pooling",
+   "small_hollow_only",
+   "not_exposed",
+   "not_assessed_over_water",
+   "unknown"
+  ],
+  "counts": {
+   "pluvial_20y_now": {
+    "all": {
+     "rain_pooling": 9151,
+     "small_hollow_only": 22061,
+     "not_assessed_over_water": 4,
+     "not_exposed": 54066,
+     "unknown": 0
+    },
+    "homes": {
+     "rain_pooling": 2323,
+     "small_hollow_only": 7709
+    }
+   },
+   "pluvial_100y_now": {
+    "all": {
+     "rain_pooling": 9767,
+     "small_hollow_only": 21907,
+     "not_assessed_over_water": 4,
+     "not_exposed": 53604,
+     "unknown": 0
+    },
+    "homes": {
+     "rain_pooling": 2491,
+     "small_hollow_only": 7647
+    }
+   },
+   "pluvial_100y_2120": {
+    "all": {
+     "rain_pooling": 10768,
+     "small_hollow_only": 21579,
+     "not_assessed_over_water": 4,
+     "not_exposed": 52931,
+     "unknown": 0
+    },
+    "homes": {
+     "rain_pooling": 2789,
+     "small_hollow_only": 7527
+    }
+   }
+  },
+  "gold_run_id": "20261218T192038Z-31567070"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "generated_at": "2026-12-18T19:51:13+00:00",
+ "build_key": "288fe9bd0299786a",
+ "source": "bluespot",
+ "fingerprint": "8c662d652bd3",
+ "attribution": "Bluespot ekstremregn, DMI, Kort og Grunddata, CC BY 4.0",
+ "min_zoom": 12,
+ "max_zoom": 16,
+ "steps": [
+  {
+   "rain_mm": 45,
+   "label": "20-year cloudburst, now (36 mm)",
+   "rgba": [
+    0,
+    109,
+    119,
+    215
+   ]
+  },
+  {
+   "rain_mm": 60,
+   "label": "100-year cloudburst, now (53 mm)",
+   "rgba": [
+    42,
+    157,
+    160,
+    185
+   ]
+  },
+  {
+   "rain_mm": 105,
+   "label": "100-year cloudburst, 2120 (98 mm)",
+   "rgba": [
+    148,
+    210,
+    204,
+    165
+   ]
+  }
+ ],
+ "tiles": 7676,
+ "bytes": 19073173,
+ "bounds": [
+  11.335297,
+  55.50247,
+  11.870806,
+  55.814462
+ ]
+}

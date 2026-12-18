@@ -1,0 +1,2050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Polder · Water risk screening · Holbæk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%231d4e89%22/%3E%3Cpath d=%22M0 10q4-3 8 0t8 0v6H0z%22 fill=%22%2390c2f0%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  /* Theme: follows the system unless the user (or the URL) picks light or dark. */
+  :root {
+    color-scheme: light;
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+    --rule: #e1e0d9; --track: #ecebe6; --focus: #2a78d6;
+    --exposed: #d03b3b; --dry-fill: #c3c2b7; --dry-line: #898781; --unknown: #52514e;
+    --protected: #b7791f;
+    --low-fill: #e4dcef; --low-line: #7b5ea7; --na: #8f8e88;
+    --h0: #0d366b; --h1: #2a78d6; --h2: #86b6ef; --select: #0b0b0b;
+    --veil: rgb(252 252 251 / .92); --icon-invert: 0;
+    --rain: #1c5fd1; --rain-soft: #d3e3fa; --rain-line: #0b2f6b;
+    --acc-surge: #c93636; --acc-rain: #1d6fc9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+      --rule: #2c2c2a; --track: #2c2c2a; --focus: #3987e5;
+      --exposed: #d03b3b; --dry-fill: #383835; --dry-line: #6b6a65; --unknown: #c3c2b7;
+      --protected: #d69e2e;
+      --low-fill: #3b3250; --low-line: #a48fd0; --na: #6f6e69;
+      --h0: #9ec5f4; --h1: #3987e5; --h2: #184f95; --select: #f0efec;
+      --veil: rgb(26 26 25 / .92); --icon-invert: 1;
+      --rain: #5ea2ee; --rain-soft: #1d3a63; --rain-line: #0a1f40;
+      --acc-surge: #e5605c; --acc-rain: #5ea2ee;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --rule: #2c2c2a; --track: #2c2c2a; --focus: #3987e5;
+    --exposed: #d03b3b; --dry-fill: #383835; --dry-line: #6b6a65; --unknown: #c3c2b7;
+    --protected: #d69e2e;
+    --low-fill: #3b3250; --low-line: #a48fd0; --na: #6f6e69;
+    --h0: #9ec5f4; --h1: #3987e5; --h2: #184f95; --select: #f0efec;
+    --veil: rgb(26 26 25 / .92); --icon-invert: 1;
+    --rain: #5ea2ee; --rain-soft: #1d3a63; --rain-line: #0a1f40;
+    --acc-surge: #e5605c; --acc-rain: #5ea2ee;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--page); color: var(--ink);
+    display: grid; grid-template-columns: 360px 1fr; height: 100dvh;
+  }
+  #stage { position: relative; min-height: 0; }
+  #map { position: absolute; inset: 0; }
+  aside {
+    background: var(--surface); border-right: 1px solid var(--rule);
+    overflow-y: auto; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  h1 { font-size: 18px; margin: 0; letter-spacing: -0.01em; }
+  h1 small { display: block; font-weight: 400; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
+  h1 small a { color: inherit; }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+       color: var(--muted); margin: 0 0 8px; }
+  .headline { font-size: 28px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .headline + p { margin: 4px 0 0; color: var(--ink-2); }
+  .controls { display: grid; gap: 12px; }
+  .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: 8px; padding: 2px; gap: 2px; }
+  .seg button {
+    font: inherit; border: 0; background: transparent; color: var(--ink-2);
+    padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--track); color: var(--ink); font-weight: 600; }
+  .pair { display: flex; flex-wrap: wrap; gap: 12px 16px; }
+  button:focus-visible, .row:focus-visible, input:focus-visible {
+    outline: 2px solid var(--focus); outline-offset: 2px;
+  }
+  /* Address search */
+  .search { position: relative; }
+  .search input {
+    width: 100%; font: inherit; color: var(--ink); background: var(--page);
+    border: 1px solid var(--rule); border-radius: 8px; padding: 9px 12px;
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:disabled { opacity: .7; }
+  .search ul {
+    position: absolute; z-index: 5; left: 0; right: 0; top: calc(100% + 4px);
+    margin: 0; padding: 4px; list-style: none; background: var(--surface);
+    border: 1px solid var(--rule); border-radius: 8px; box-shadow: 0 4px 16px rgb(0 0 0 / .14);
+    max-height: 320px; overflow-y: auto;
+  }
+  .search li { padding: 7px 8px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  .search li[aria-selected="true"], .search li:hover { background: var(--track); }
+  .search li small { color: var(--ink-2); margin-left: auto; white-space: nowrap; }
+  .search .none { color: var(--muted); cursor: default; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 0 0 6px; }
+  th.num, td.num { text-align: right; }
+  .row { cursor: pointer; }
+  .row td { padding: 6px 0; border-top: 1px solid var(--rule); vertical-align: middle; }
+  .row td:first-child { padding-left: 8px; border-left: 3px solid transparent; }
+  .row[aria-selected="true"] td { font-weight: 600; }
+  .row[aria-selected="true"] td:first-child { border-left-color: var(--exposed); }
+  .row:hover td { background: var(--track); }
+  .event { display: block; }
+  .horizon { color: var(--ink-2); font-size: 12px; }
+  .bar { height: 6px; background: var(--track); border-radius: 3px; margin-top: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--exposed); border-radius: 0 3px 3px 0; }
+
+  /* Water level: play button, slider, exposure curve */
+  .level { display: grid; gap: 6px; }
+  .level h2 { margin: 0; }
+  .lvl-row { display: flex; align-items: center; gap: 12px; }
+  .play {
+    font: inherit; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;
+    border: 0; border-radius: 999px; padding: 7px 14px 7px 11px; cursor: pointer;
+    background: var(--ink); color: var(--surface); flex: none;
+  }
+  .play svg { width: 16px; height: 16px; fill: currentColor; }
+  .play:hover { opacity: .88; }
+  .lvl-lab { color: var(--ink-2); }
+  .lvl-lab .val { color: var(--ink); font-weight: 650; font-variant-numeric: tabular-nums; }
+  .level input[type="range"] { width: 100%; margin: 4px 0 0; accent-color: var(--exposed); }
+  .level .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: -2px; }
+  #curve { width: 100%; height: auto; display: block; touch-action: none; cursor: crosshair;
+           user-select: none; -webkit-user-select: none; margin-top: 6px; }
+  #curve text { font-family: inherit; }
+  #curve .grid { stroke: var(--rule); stroke-width: 1; }
+  #curve .axis { stroke: var(--muted); stroke-width: 1; }
+  #curve .tick { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+  #curve .area { fill: var(--exposed); opacity: .12; }
+  #curve .line { fill: none; stroke: var(--exposed); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  #curve .sc-pt { fill: var(--surface); stroke: var(--ink-2); stroke-width: 1.5; }
+  #curve .sc-pt.sel { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+  #curve .sc-lead { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2; }
+  #curve .sc-lab { fill: var(--ink-2); font-size: 10px; }
+  #curve .sc-lab.sel { fill: var(--ink); font-weight: 650; }
+  #curve .mk-line { stroke: var(--ink); stroke-width: 1.5; }
+  #curve .mk-line.off { stroke: var(--muted); stroke-dasharray: 3 3; }
+  #curve .mk-dot { fill: var(--exposed); stroke: var(--surface); stroke-width: 2; }
+  #curve .mk-lab { fill: var(--ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums;
+                   paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  #curve .hv { stroke: var(--muted); stroke-width: 1; }
+  .curve-read { margin: 0; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-height: 1.45em; }
+
+  .legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .legend li { display: flex; align-items: center; gap: 8px; }
+  .sw { width: 14px; height: 14px; border-radius: 3px; flex: none; }
+  .sw.dry { background: var(--dry-fill); outline: 1px solid var(--dry-line); outline-offset: -1px; }
+  /* Method 0.4.0 classes: pattern or outline style as well as colour (WCAG 1.4.1). */
+  .sw.reached { background: var(--exposed); }
+  .sw.low { background: repeating-linear-gradient(45deg, var(--low-line) 0 1.5px, var(--low-fill) 1.5px 4px);
+            outline: 1px solid var(--low-line); outline-offset: -1px; }
+  .sw.na { background: var(--na); outline: 1.5px dashed var(--ink); outline-offset: -1.5px; }
+  .legend .n { margin-left: auto; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .legend .src, .basis-note { font-size: 12px; color: var(--ink-2); }
+  .basis-note { margin: 6px 0 0; }
+  .level .note { margin: 0; font-size: 12px; color: var(--ink-2); }
+  /* Rain layer (official Bluespot extent; display only, no per-building result) */
+  .rain { display: grid; gap: 8px; }
+  .rain[hidden] { display: none; }
+  .rain h2 { margin: 0; }
+  .check { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+  .check input { width: 16px; height: 16px; margin: 0; accent-color: var(--focus); flex: none; cursor: pointer; }
+  .rain .sw { outline: 1px solid var(--rule); outline-offset: -1px; }
+  .rain .note { margin: 0; font-size: 12px; color: var(--ink-2); }
+  .rain .hint { margin: 0; font-size: 12px; color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rain .hint[hidden], .rain .legend[hidden] { display: none; }
+  .rain .hint button {
+    font: inherit; color: var(--ink); background: transparent; cursor: pointer;
+    border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px;
+  }
+  .rain .hint button:hover { background: var(--track); }
+  /* Hazard tabs (storm surge | cloudburst): each owns its controls, legend and note. */
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--rule); }
+  .tabs [role="tab"] {
+    font: inherit; font-weight: 600; color: var(--ink-2); background: transparent; cursor: pointer;
+    border: 0; border-bottom: 3px solid transparent; padding: 8px 12px 7px; margin-bottom: -1px; flex: 1;
+  }
+  .tabs [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  .tabs [role="tab"]:hover { background: var(--track); }
+  .tabs [role="tab"]:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .tabs [role="tab"][hidden] { display: none; }
+  .tabpanel { display: flex; flex-direction: column; gap: 18px; }
+  .tabpanel[hidden] { display: none; }
+  .note { margin: 0; font-size: 12px; color: var(--ink-2); }
+  .note[hidden] { display: none; }
+  details > summary { cursor: pointer; font-size: 12px; color: var(--ink-2); padding: 2px 0; }
+  details > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 2px; }
+  details.more p { margin: 6px 0 0; font-size: 12px; color: var(--ink-2); }
+  details.adv, details.settings { border: 1px solid var(--rule); border-radius: 8px; padding: 6px 10px; }
+  details.adv > summary, details.settings > summary { font-size: 13px; font-weight: 600; color: var(--ink); }
+  details.adv[open] > summary, details.settings[open] > summary { margin-bottom: 8px; }
+  .settings-body { display: grid; gap: 12px; }
+  .sw.rain-pool { background: var(--rain); }
+  .sw.rain-small { background: var(--rain-soft); outline: 1.5px solid var(--rain); outline-offset: -1.5px; }
+  .sw.unknown { background: var(--unknown); }
+  #rain-events .row[aria-selected="true"] td:first-child { border-left-color: var(--acc-rain); }
+  #rain-events .row[hidden] { display: none; }
+  #scenarios td.num .horizon { white-space: nowrap; }
+  #scenarios td.num:last-child, #rain-events td.num:last-child { padding-left: 12px; }
+  .more-ev { font: inherit; font-size: 12px; color: var(--ink-2); background: transparent; border: 1px solid var(--rule);
+             border-radius: 6px; padding: 4px 10px; margin-top: 8px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+  .more-ev:hover { background: var(--track); }
+  .more-ev[hidden] { display: none; }
+  .more-ev svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; transition: transform .15s; }
+  .more-ev[aria-expanded="true"] svg { transform: rotate(180deg); }
+  /* Hazard accent: storm surge red/coral, cloudburst blue. Tab underline, summary band, headline number. */
+  #panel { --acc: var(--acc-surge); }
+  #panel[data-hz="rain"] { --acc: var(--acc-rain); }
+  .tabs [role="tab"] { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .tabs [role="tab"] svg { width: 18px; height: 18px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  #tab-surge svg { stroke: var(--acc-surge); }
+  #tab-rain svg { stroke: var(--acc-rain); }
+  .tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--acc); }
+  #summary { border-top: 3px solid var(--acc); background: color-mix(in srgb, var(--acc) 7%, transparent);
+             border-radius: 0 0 8px 8px; padding: 10px 12px 12px; margin-top: -12px; }
+  #summary .headline { color: var(--acc); }
+  details.settings > summary { display: flex; align-items: center; gap: 8px; }
+  details.settings > summary svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linejoin: round; }
+  #rain-events td.num { white-space: nowrap; padding-left: 10px; }
+  .sheet-handle { display: none; }
+  .share { display: flex; align-items: center; gap: 10px; }
+  .share button {
+    font: inherit; color: var(--ink); background: transparent; cursor: pointer;
+    border: 1px solid var(--rule); border-radius: 8px; padding: 6px 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .share button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; }
+  .share button:hover { background: var(--track); }
+  .share span { color: var(--ink-2); font-size: 12px; }
+  footer { margin-top: auto; font-size: 12px; color: var(--muted); }
+  footer p { margin: 0 0 8px; }
+  footer a { color: var(--ink-2); }
+
+  /* Map overlays: the big counter (water-level mode) and the download indicator */
+  .counter {
+    position: absolute; z-index: 1; left: 16px; top: 16px; max-width: calc(100% - 80px);
+    background: var(--veil); color: var(--ink); border: 1px solid var(--rule); border-radius: 14px;
+    padding: 14px 18px 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .16);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none;
+  }
+  .counter .n { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.02em;
+                font-variant-numeric: tabular-nums; }
+  .counter .t { font-size: 17px; margin-top: 4px; color: var(--ink); }
+  .counter .t b { font-variant-numeric: tabular-nums; }
+  .counter .near { font-size: 13px; color: var(--ink-2); margin-top: 6px; min-height: 1.3em; display: flex; align-items: center; gap: 6px; }
+  .counter .near i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-2); flex: none; }
+  .counter .near:empty { display: none; }
+  .counter .s { font-size: 11px; color: var(--muted); margin-top: 6px; }
+  .loader[hidden], .counter[hidden] { display: none; }
+  .loader {
+    position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; pointer-events: none;
+  }
+  .loader-card {
+    pointer-events: auto; width: min(320px, calc(100% - 32px)); background: var(--veil); color: var(--ink);
+    border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / .16);
+  }
+  .loader-t { font-weight: 600; }
+  .loader-s { font-size: 12px; color: var(--ink-2); margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .progress { height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; margin-top: 10px; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 3px; transition: width .15s linear; }
+  .progress.indet i { width: 30%; animation: indet 1.2s ease-in-out infinite; }
+  @keyframes indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+  @media (prefers-reduced-motion: reduce) {
+    .progress i { transition: none; }
+    .progress.indet i { animation: none; width: 100%; opacity: .35; }
+  }
+
+  /* Map controls follow the theme; the basemap switcher is an on-map control (top-right). */
+  .maplibregl-ctrl-group { background: var(--surface); box-shadow: 0 0 0 1px var(--rule), 0 1px 4px rgb(0 0 0 / .12); }
+  .maplibregl-ctrl-group button + button { border-top-color: var(--rule); }
+  .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter: invert(var(--icon-invert)); }
+  .maplibregl-ctrl-group button:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; box-shadow: none; }
+  .basemap-ctl { position: relative; }
+  .basemap-ctl > .maplibregl-ctrl-group button.bm-btn { display: grid; place-items: center; color: var(--ink); }
+  .bm-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+  .bm-btn[aria-expanded="true"] { background: var(--track); }
+  .bm-pop {
+    position: absolute; top: 0; right: calc(100% + 8px); min-width: 168px; margin: 0; padding: 6px;
+    background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 10px;
+    box-shadow: 0 6px 24px rgb(0 0 0 / .18); font: 13px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .bm-pop[hidden] { display: none; }
+  .bm-pop .bm-h { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em;
+                  color: var(--muted); padding: 4px 8px 6px; }
+  .bm-pop button {
+    font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 6px; cursor: pointer;
+    width: 100%; min-height: 36px; padding: 6px 8px; display: flex; align-items: center; gap: 10px; text-align: left;
+  }
+  .bm-pop button:hover, .bm-pop button:focus-visible { background: var(--track); }
+  .bm-pop button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  .bm-pop .thumb { width: 28px; height: 20px; border-radius: 4px; flex: none; border: 1px solid var(--rule); }
+  .bm-pop .radio { margin-left: auto; width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--muted); flex: none; }
+  .bm-pop [aria-checked="true"] { font-weight: 600; }
+  .bm-pop [aria-checked="true"] .radio { border: 4.5px solid var(--ink); }
+  @media (max-width: 760px), (pointer: coarse) {
+    .maplibregl-ctrl-group button { width: 40px; height: 40px; }
+    .bm-pop button { min-height: 44px; }
+  }
+  .maplibregl-popup-content {
+    background: var(--surface); color: var(--ink); border-radius: 8px; padding: 10px 12px;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .18); font: 13px/1.45 system-ui, sans-serif;
+  }
+  .maplibregl-popup-tip { display: none; }
+  .maplibregl-popup-close-button { color: var(--ink-2); font-size: 18px; padding: 0 6px; }
+  .tip .addr { font-weight: 650; margin: 0 16px 2px 0; }
+  .tip .type { color: var(--ink-2); margin-bottom: 8px; }
+  .tip dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 2px 12px; }
+  .tip dt { color: var(--ink-2); } .tip dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+  .tip .st { font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .tip .rep { display: inline-block; margin-top: 8px; color: var(--focus); font-weight: 600; }
+  .tip .rep:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .err { color: var(--exposed); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  /* Phones: the panel is a bottom sheet over a full-screen map; the hazard tabs are its header. */
+  @media (max-width: 640px) {
+    body { display: block; }
+    #stage { position: fixed; inset: 0; }
+    aside {
+      position: fixed; z-index: 4; left: 0; right: 0; bottom: 0; max-height: 44dvh;
+      border: 0; border-top: 1px solid var(--rule); border-radius: 14px 14px 0 0;
+      box-shadow: 0 -6px 24px rgb(0 0 0 / .18); padding: 0 14px calc(14px + env(safe-area-inset-bottom, 0px)); gap: 14px;
+    }
+    aside[data-expanded="true"] { max-height: 88dvh; }
+    .sheet-handle {
+      display: grid; place-items: center; order: -2; position: sticky; top: 0; z-index: 3;
+      width: calc(100% + 28px); margin: 0 -14px; height: 22px; border: 0; padding: 0; cursor: pointer;
+      background: var(--surface);
+    }
+    .sheet-handle span[aria-hidden] { width: 40px; height: 4px; border-radius: 2px; background: var(--muted); }
+    .tabs { order: -1; position: sticky; top: 22px; z-index: 3; background: var(--surface); margin: 0 -14px; padding: 0 14px; }
+    header h1 { font-size: 15px; }
+    header h1 small { font-size: 12px; }
+    .headline { font-size: 22px; }
+    .counter { left: 10px; top: 10px; padding: 10px 12px; }
+    .counter .n { font-size: 32px; }
+    .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: 44dvh; }
+  }
+  @media (min-width: 641px) and (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 55dvh 1fr; }
+    aside { border-right: 0; border-top: 1px solid var(--rule); order: 2; padding-inline: 16px; }
+    #stage { order: 1; }
+    .counter { left: 10px; top: 10px; padding: 10px 12px; }
+    .counter .n { font-size: 36px; }
+    .counter .t { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<aside id="panel" data-expanded="false">
+  <button type="button" class="sheet-handle" id="sheet-handle" aria-expanded="false" aria-controls="panel">
+    <span aria-hidden="true"></span><span class="sr-only">Expand the panel</span></button>
+  <header>
+    <h1>Polder<small>Water risk screening · Holbæk Kommune · built with <a href="https://github.com/JAlblas/floodrisk">lavpunkt</a></small></h1>
+  </header>
+
+  <div class="search">
+    <label class="sr-only" for="q">Search address</label>
+    <input id="q" type="search" placeholder="Loading addresses…" autocomplete="off" disabled
+           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="results">
+    <ul id="results" role="listbox" hidden></ul>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Hazard" id="hz-tabs">
+    <button type="button" role="tab" id="tab-surge" data-hz="surge" aria-selected="true" aria-controls="panel-surge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M2 12c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/><path d="M2 17c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0 3-1 4.5 0"/></svg><span>Storm surge</span></button>
+    <button type="button" role="tab" id="tab-rain" data-hz="rain" aria-selected="false" aria-controls="panel-rain" tabindex="-1" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15.5a4.5 4.5 0 1 1 1.3-8.8A5.5 5.5 0 0 1 18.5 9a3.3 3.3 0 0 1-.5 6.5"/><path d="M8 18.5l-1 2.5"/><path d="M12.5 17.5l-1 2.5"/><path d="M17 18.5l-1 2.5"/></svg><span>Cloudburst</span></button>
+  </div>
+
+  <section id="summary" aria-live="polite">
+    <div class="headline" id="headline">…</div>
+    <p id="subline">Loading data…</p>
+  </section>
+
+  <div class="tabpanel" role="tabpanel" id="panel-surge" aria-labelledby="tab-surge">
+    <section>
+      <h2>Scenarios</h2>
+      <table>
+        <thead><tr><th>Event</th><th class="num">Level</th><th class="num" id="count-head">Homes</th></tr></thead>
+        <tbody id="scenarios"></tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Legend</h2>
+      <ul class="legend" id="legend"></ul>
+    </section>
+
+    <div class="method">
+      <p class="note" id="method-short">Simple “bathtub” screening: a building counts as exposed when the lowest ground of its footprint lies below the still-water level.</p>
+      <details class="more">
+        <summary>More about the method</summary>
+        <p id="method-note">A building counts as exposed when the lowest terrain point of its footprint lies below the
+          still-water level. Simple “bathtub” model: one harbour gauge level (Holbæk Havn) for the whole
+          municipality. Buildings below sea level (drained land behind dikes, e.g. Lammefjord) are
+          shown separately and not counted. The model does not yet check whether water can reach a
+          building from the sea, so low areas behind quays or inland can show as exposed. Inland, where terrain is at least 2 m above the highest
+          scenario, elevation comes from a 10 m terrain model. “Homes” are buildings with a
+          residential BBR use code.</p>
+      </details>
+    </div>
+
+    <details class="adv" id="adv-level" hidden>
+      <summary>Advanced: any water level</summary>
+      <section class="level" id="level-ctl" aria-labelledby="level-h">
+    <h2 id="level-h">Water level <span id="level-h-sub"></span></h2>
+    <p class="note" id="level-note" hidden>Terrain only: buildings whose lowest ground lies below the level.
+      It does not check whether the sea can reach them.</p>
+    <div class="lvl-row">
+      <button type="button" class="play" id="play"><svg viewBox="0 0 16 16" aria-hidden="true" id="play-icon"></svg><span id="play-text">Play</span></button>
+      <label for="lvl" class="lvl-lab">Still-water level <span class="val" id="lvl-out"></span></label>
+    </div>
+    <input type="range" id="lvl" min="0" step="1">
+    <div class="ticks" aria-hidden="true"><span id="lvl-min"></span><span id="lvl-max"></span></div>
+    <svg id="curve" viewBox="0 0 320 196" role="img" aria-labelledby="curve-title curve-desc"></svg>
+    <p class="curve-read" id="curve-read" aria-hidden="true"></p>
+      </section>
+    </details>
+  </div>
+
+  <div class="tabpanel" role="tabpanel" id="panel-rain" aria-labelledby="tab-rain" hidden>
+    <section id="rain-events-sec" hidden>
+      <h2>Rain events</h2>
+      <table>
+        <thead><tr><th>Event</th><th class="num">Rain</th><th class="num" id="rain-count-head">Homes</th></tr></thead>
+        <tbody id="rain-events"></tbody>
+      </table>
+      <button type="button" class="more-ev" id="rain-more" aria-expanded="false" aria-controls="rain-events" hidden>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg><span id="rain-more-t">More events</span></button>
+    </section>
+    <p class="note" id="rain-na" role="status" hidden>Per-building rain results are not available in this export. The map shows the official Bluespot water areas only.</p>
+
+    <section id="rain-bld-sec" hidden>
+      <h2>Legend</h2>
+      <ul class="legend" id="rain-bld-legend"></ul>
+    </section>
+
+    <section class="rain" id="rain-ctl" hidden aria-label="Bluespot water areas">
+      <label class="check" for="rain-on">
+        <input type="checkbox" id="rain-on" checked aria-describedby="rain-water-note">
+        Show water areas (Bluespot)
+      </label>
+      <ul class="legend" id="rain-legend" aria-label="Water areas legend"></ul>
+      <p class="hint" id="rain-zoom" role="status" hidden></p>
+      <p class="note" id="rain-water-note">Official DMI Bluespot map: hollows where rain collects, assuming no
+        drains and no infiltration. Shown at the next 15 mm step above each event.</p>
+    </section>
+
+    <p class="note" id="rain-note">Rain collects in a Bluespot hollow of at least 400 m² within 0.8 m of the building.
+      Gross rain: sewers, drains and infiltration are not included.</p>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-2.9 1.8-1.6v-1.9L4.2 8.4l1.7-2.9 2.3.8 1.6-.9z"/></svg>Map settings</summary>
+    <div class="settings-body">
+      <div id="show-ctl">
+        <h2>Show</h2>
+        <div class="seg" role="group" aria-label="Buildings shown">
+          <button type="button" data-show="all" aria-pressed="false">All buildings</button>
+          <button type="button" data-show="homes" aria-pressed="true">Homes only</button>
+        </div>
+      </div>
+      <div id="mode-ctl">
+        <h2>Storm surge: colour by</h2>
+        <div class="seg" role="group" aria-label="Colour mode">
+          <button type="button" data-mode="scenario" aria-pressed="true">Scenario</button>
+          <button type="button" data-mode="first" aria-pressed="false">First flooded</button>
+          <button type="button" data-mode="level" aria-pressed="false" hidden>Water level</button>
+        </div>
+      </div>
+      <div id="basis-ctl" hidden>
+        <h2>Storm surge: based on</h2>
+        <div class="seg" role="group" aria-label="Result basis">
+          <button type="button" data-basis="sea" aria-pressed="true">Sea reach (Havvand på Land)</button>
+          <button type="button" data-basis="terrain" aria-pressed="false">Terrain only</button>
+        </div>
+        <p class="basis-note" id="basis-note"></p>
+      </div>
+      <div>
+        <h2>Basemap</h2>
+        <div class="seg" role="group" aria-label="Basemap">
+          <button type="button" data-bm="map" aria-pressed="true">Map</button>
+          <button type="button" data-bm="streets" aria-pressed="false">Streets</button>
+          <button type="button" data-bm="aerial" aria-pressed="false">Aerial</button>
+        </div>
+      </div>
+      <div>
+        <h2>Theme</h2>
+        <div class="seg" role="group" aria-label="Colour theme">
+          <button type="button" data-th="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-th="light" aria-pressed="false">Light</button>
+          <button type="button" data-th="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <div class="share">
+    <button type="button" id="copy-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>Copy link to this view</button>
+    <span id="copy-status" role="status"></span>
+  </div>
+
+  <footer>
+    <p><strong>A screening prototype, not an official flood map.</strong> For official data see
+      Kystdirektoratet, Havvand på Land and the Bluespot map. Code and method:
+      <a href="https://github.com/JAlblas/floodrisk">github.com/JAlblas/floodrisk</a>.</p>
+    <p>Data: Klimadatastyrelsen / Datafordeleren (DHM 0.4 m, GeoDanmark, BBR, DAR). Levels:
+      Kystdirektoratet via Holbæk Kommune. Basemap: OpenFreeMap © OpenMapTiles, data © OpenStreetMap
+      contributors. Aerial: Esri World Imagery.<span id="sea-attr"></span><span id="rain-attr"></span></p>
+    <p id="generated"></p>
+    <p id="lineage"></p>
+  </footer>
+</aside>
+<main id="stage">
+  <div id="map" role="region" aria-label="Map of buildings coloured by water risk"></div>
+  <div class="counter" id="counter" hidden aria-hidden="true">
+    <div class="n" id="counter-n"></div>
+    <div class="t" id="counter-t"></div>
+    <div class="near" id="counter-near"></div>
+    <div class="s">Terrain only: lowest ground under each footprint, sea connection not checked · screening, not a validated flood map</div>
+  </div>
+  <div class="loader" id="loader" hidden>
+    <div class="loader-card" role="status" aria-live="polite">
+      <div class="loader-t" id="loader-t">Loading buildings…</div>
+      <div class="progress indet" id="loader-bar" role="progressbar" aria-label="Download progress"
+           aria-valuemin="0" aria-valuemax="100"><i></i></div>
+      <div class="loader-s" id="loader-s"></div>
+    </div>
+  </div>
+</main>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+(async function () {
+  const $ = (id) => document.getElementById(id);
+  const fmt = new Intl.NumberFormat("en-GB");
+  const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const syncSeg = (attr, value) => document.querySelectorAll(`[data-${attr}]`).forEach((b) =>
+    b.setAttribute("aria-pressed", String(b.dataset[attr] === value)));
+
+  // rain.json (written by `lavland export-rain`): checked field by field; anything off -> null.
+  // The browser only displays these values (steps, colours, labels); it computes nothing.
+  const RAIN_ATTR_DEFAULT = "Bluespot ekstremregn, DMI, Kort og Grunddata, CC BY 4.0";
+  function validRain(d) {
+    if (!d || typeof d !== "object") return null;
+    const zoomOk = (z) => Number.isInteger(z) && z >= 0 && z <= 24;
+    const byte = (v) => Number.isFinite(v) && v >= 0 && v <= 255;
+    const ok = typeof d.generated_at === "string" && d.generated_at.trim() !== "" &&
+      zoomOk(d.min_zoom) && zoomOk(d.max_zoom) && d.min_zoom <= d.max_zoom &&
+      Array.isArray(d.steps) && d.steps.length > 0 && d.steps.every((s) => s && typeof s === "object" &&
+        Number.isFinite(s.rain_mm) && typeof s.label === "string" && s.label.trim() !== "" &&
+        Array.isArray(s.rgba) && s.rgba.length === 4 && s.rgba.every(byte));
+    if (!ok) { console.warn("data/rain/rain.json is incomplete: rain layer not shown"); return null; }
+    const b = d.bounds;
+    const bounds = Array.isArray(b) && b.length === 4 && b.every(Number.isFinite) &&
+      b[0] >= -180 && b[2] <= 180 && b[1] >= -90 && b[3] <= 90 && b[0] < b[2] && b[1] < b[3] ? b : null;
+    return {
+      generated_at: d.generated_at.trim(), min_zoom: d.min_zoom, max_zoom: d.max_zoom, bounds,
+      attribution: typeof d.attribution === "string" && d.attribution.trim() ? d.attribution.trim() : RAIN_ATTR_DEFAULT,
+      steps: d.steps.map((s) => ({ rain_mm: s.rain_mm, label: s.label.trim(), rgba: s.rgba.map(Number) })),
+    };
+  }
+
+  // ---- URL state (#mode=level&level=2.0&addr=...&basemap=...&theme=...) -----
+  // Read once at start; anything invalid is ignored and the default kept.
+  const MODES = ["scenario", "first", "level"];
+  const BASEMAPS = ["map", "streets", "aerial"];
+  const THEMES = ["auto", "light", "dark"];
+  const readHash = () => { try { return new URLSearchParams(location.hash.slice(1)); } catch (_) { return new URLSearchParams(); } };
+  const hash0 = readHash();
+
+  const state = {
+    mode: "scenario", show: "homes", basis: "sea", selected: null, highlight: [], sel: 0, lvl: 0,
+    theme: THEMES.includes(hash0.get("theme")) ? hash0.get("theme") : "auto",
+  };
+  const isDark = () => state.theme === "dark" || (state.theme === "auto" && dark.matches);
+  function applyTheme() {
+    if (state.theme === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = state.theme;
+    syncSeg("th", state.theme);
+  }
+  applyTheme();
+
+  // Cache-busting: meta.json is always revalidated; the buildings file is versioned by the
+  // export timestamp, so a new export can never be paired with a stale cached data file.
+  let meta, buildings = null;
+  try {
+    const m = await fetch("data/meta.json", { cache: "no-cache" });
+    if (!m.ok) throw new Error("missing meta");
+    meta = await m.json();
+  } catch (e) {
+    $("headline").textContent = "No data";
+    $("subline").innerHTML = '<span class="err">Run <code>lavland export-map</code>, then ' +
+      '<code>lavland serve</code>.</span>';
+    return;
+  }
+  // Rain layer (official Bluespot extent as static XYZ tiles; optional). rain.json is always
+  // revalidated; missing or invalid -> null and the viewer works as before. An explicit
+  // meta.rain === false (like meta.reports) skips the request, so no 404 when it is not built.
+  const rainPromise = meta.rain === false ? Promise.resolve(null)
+    : fetch("data/rain/rain.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then(validRain)
+      .catch(() => null);
+
+  // Older exports have no BBR categories: fall back to all buildings instead of showing NaN.
+  const hasHomes = Number.isFinite(meta.n_homes) && meta.scenarios.every((s) => Number.isFinite(s.n_exposed_homes));
+  if (!hasHomes) document.querySelector("[data-show]").parentElement.parentElement.hidden = true;
+  const S = meta.scenarios;                     // sorted by water level (rank = index)
+  const H = meta.horizons;                      // "now", "2070", "2120"
+  const L = meta.levels || [];                  // precomputed water-level steps (gold)
+  // Decimals needed to show every step exactly (0.1 m steps -> 1).
+  const LD = L.some((l) => Math.abs(l.level_m * 10 - Math.round(l.level_m * 10)) > 1e-6) ? 2 : 1;
+  const lvText = (v) => v.toFixed(LD);
+
+  // ---- Method 0.4.0: sea reach (Havvand på Land) ---------------------------------------
+  // Per building the export carries `rs` (rank of the lowest scenario reached by the sea; absent =
+  // never) and `ow` (1 = over water, Bryggen piers); meta.sea_reach carries the HPL step per
+  // scenario and the per-scenario counts. The browser only looks these up (like `r`): it never
+  // counts buildings or decides a class. Without them (older exports) the viewer is terrain-only.
+  const SR = meta.sea_reach && typeof meta.sea_reach === "object" ? meta.sea_reach : null;
+  const SEA_KEYS = ["sea_reached", "low_lying_unconnected", "not_assessed_over_water"];
+  const SEA_ATTR_DEFAULT = "Havvand på Land, DMI, Kort og Grunddata (tidl. Klimadatastyrelsen), CC BY 4.0";
+  function seaEntry(s) {
+    // Accepts counts keyed by scenario id ({id: {homes, all}}) or a list with scenario_id/id.
+    const c = SR.counts;
+    let e = null;
+    if (Array.isArray(c)) e = c.find((x) => x && (x.scenario_id || x.id) === s.id) || null;
+    else if (c && typeof c === "object") e = c[s.id] || null;
+    if (!e && Array.isArray(SR.scenarios)) e = SR.scenarios.find((x) => x && (x.scenario_id || x.id) === s.id) || null;
+    if (!e) return null;
+    const pick = (o) => (o && SEA_KEYS.every((k) => Number.isFinite(o[k])) ? o : null);
+    const all = pick(e.all || e.buildings);
+    return all ? { homes: pick(e.homes), all } : null;
+  }
+  const SEA = SR ? S.map(seaEntry) : [];
+  const seaStep = (s) => {
+    const v = SR && SR.scenario_steps ? Number(SR.scenario_steps[s.id]) : NaN;
+    return Number.isFinite(v) ? v : null;
+  };
+  const hasSea = SEA.length === S.length && SEA.every((e) => e && (!hasHomes || e.homes)) &&
+    S.every((s) => seaStep(s) !== null);
+  if (SR && !hasSea) console.warn("meta.sea_reach is incomplete: showing the terrain-only view");
+  const seaAttr = hasSea ? String(SR.attribution || SEA_ATTR_DEFAULT) : "";
+  const stepText = (s) => seaStep(s).toFixed(1) + " m";
+  state.basis = hasSea ? "sea" : "terrain";
+  // The sea basis applies to the scenario and first-reached views; the slider is terrain only.
+  const seaView = () => hasSea && state.basis === "sea" && state.mode !== "level";
+  const seaCount = (i, key) => SEA[i][homes() ? "homes" : "all"][key];
+  state.show = hasHomes ? "homes" : "all";
+  state.sel = Math.max(0, S.findIndex((s) => s.id.includes("bodil_now")));
+  const nearestStep = (v) => L.reduce((best, l, i) =>
+    Math.abs(l.level_m - v) < Math.abs(L[best].level_m - v) ? i : best, 0);
+  if (L.length) state.lvl = nearestStep(S[state.sel].level_m);
+
+  // ---- Cloudburst tab (P-37, method 0.5.0) ---------------------------------------------------
+  // RAIN: the official Bluespot extent (raster tiles, rain.json). Per-building rain classes come
+  // from data/rain/results.json, but only when meta.rain_results.ok (export checked it against this
+  // gold). It is fetched lazily, when the Cloudburst tab is first opened. The browser only decodes
+  // it (over_water, unknown, pool[id] <= k, touch[id] <= k) and shows results.counts; it never counts.
+  const RAIN = await rainPromise;
+  const hasRain = RAIN !== null;
+  const RRM = meta.rain_results && typeof meta.rain_results === "object" ? meta.rain_results : null;
+  const rainResultsOk = !!(RRM && RRM.ok === true && typeof RRM.gold_run_id === "string" && RRM.gold_run_id);
+  const hasRainTab = hasRain || rainResultsOk;
+  state.hz = "surge";                           // hazard tab; #hz=rain opens the Cloudburst tab
+  state.rainEv = null;                          // event id; default: the first (smallest) event
+  state.rainWater = true;                       // Bluespot water areas shown in the Cloudburst tab
+  let RR = null, rrState = rainResultsOk ? "idle" : "off";   // idle | loading | ready | failed | off
+
+  function applyHashState(p) {
+    const mode = p.get("mode");
+    if (MODES.includes(mode) && (mode !== "level" || L.length)) state.mode = mode;
+    const si = S.findIndex((s) => s.id === p.get("scenario"));
+    if (si >= 0) state.sel = si;
+    const lvRaw = (p.get("level") || "").trim();
+    const lv = lvRaw === "" ? NaN : Number(lvRaw);
+    if (L.length && Number.isFinite(lv)) {
+      const halfStep = L.length > 1 ? (L[1].level_m - L[0].level_m) / 2 : 0.05;
+      if (lv >= L[0].level_m - halfStep && lv <= L[L.length - 1].level_m + halfStep) state.lvl = nearestStep(lv);
+    }
+    if (hasHomes && ["homes", "all"].includes(p.get("show"))) state.show = p.get("show");
+    if (hasSea && ["sea", "terrain"].includes(p.get("basis"))) state.basis = p.get("basis");
+    if (hasRainTab) {
+      state.hz = p.get("hz") === "rain" || p.get("rain") === "1" ? "rain" : "surge";   // rain=1: older links
+      if (p.get("rainev")) state.rainEv = p.get("rainev");
+      state.rainWater = p.get("water") !== "0";
+    }
+  }
+  applyHashState(hash0);
+  let pendingAddr = hash0.get("addr") || null;  // resolved once the buildings are loaded
+
+  const levelM = () => L[state.lvl].level_m;
+  const horizonLabel = (h) => (h === "now" ? "Now" : "By " + h);
+  const homes = () => state.show === "homes";
+  const total = () => (homes() ? meta.n_homes : meta.n_buildings);
+  const nExposed = (s) => (homes() ? s.n_exposed_homes : s.n_exposed);
+  const noun = (n) => (homes() ? (n === 1 ? "home" : "homes") : (n === 1 ? "building" : "buildings"));
+  const pct = (n) => (100 * n / Math.max(total(), 1)).toFixed(1) + "%";
+  $("generated").textContent = "Generated " + meta.generated_at.replace("T", " ").replace("+00:00", " UTC");
+  // Lineage (gold run.json via export-map): method version + run, e.g. "run 2026-12-16 · 1a2b3c4d".
+  // run_id = <UTC %Y%m%dT%H%M%SZ>-<config hash prefix>; the full id is in the tooltip.
+  const runLabel = (id) => {
+    const m = /^(\d{4})(\d{2})(\d{2})T\d{6}Z-([0-9a-f]+)$/.exec(id || "");
+    return m ? `${m[1]}-${m[2]}-${m[3]} · ${m[4]}` : (id || "–");
+  };
+  $("lineage").textContent = `Method v${meta.methodology_version || "–"} · run ${runLabel(meta.run_id)}`;
+  if (meta.run_id) $("lineage").title = "Run " + meta.run_id;
+
+  // ---- Map (created now, so the basemap shows while the buildings download) ---
+  // Basemap choice: "map" follows the light/dark theme; "streets" and "aerial" do not.
+  // Aerial is raster imagery with no labels; keyless, so nothing secret reaches the browser.
+  let base = "map";
+  try { if (BASEMAPS.includes(localStorage.getItem("lavpunkt.basemap"))) base = localStorage.getItem("lavpunkt.basemap"); } catch (_) {}
+  if (BASEMAPS.includes(hash0.get("basemap"))) base = hash0.get("basemap");
+  const AERIAL = {
+    version: 8,
+    sources: { aerial: { type: "raster", tileSize: 256, maxzoom: 19,
+      tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+      attribution: "Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community" } },
+    layers: [{ id: "aerial", type: "raster", source: "aerial" }],
+  };
+  const basemapUrl = () => base === "aerial" ? AERIAL
+    : `https://tiles.openfreemap.org/styles/${base === "streets" ? "liberty" : isDark() ? "dark" : "positron"}`;
+  const map = new maplibregl.Map({
+    container: "map",
+    style: basemapUrl(),
+    bounds: meta.aoi.bbox,
+    fitBoundsOptions: { padding: 24 },
+    attributionControl: hasSea || hasRain
+      ? { compact: true, customAttribution: [hasSea ? esc(seaAttr) : "", hasRain ? esc(RAIN.attribution) : ""].filter(Boolean) }
+      : { compact: true },
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+  // Basemap switcher: a layers button below the zoom buttons opening a small radio menu.
+  // Closes on a choice, Escape or a click outside; arrow keys move between the options.
+  const BASE_LABELS = { map: "Map", streets: "Streets", aerial: "Aerial" };
+  const BASE_THUMBS = {
+    map: "linear-gradient(135deg, #e9e8e3 0 55%, #c9d7e6 55%)",
+    streets: "linear-gradient(135deg, #f3efe6 0 40%, #f6c86b 40% 48%, #dfe9d2 48% 70%, #aacbe8 70%)",
+    aerial: "linear-gradient(135deg, #3f5a3a 0 35%, #6e7f4e 35% 60%, #2d4c63 60%)",
+  };
+  class BasemapControl {
+    onAdd() {
+      const wrap = document.createElement("div");
+      wrap.className = "maplibregl-ctrl basemap-ctl";
+      wrap.innerHTML = `<div class="maplibregl-ctrl-group">
+          <button type="button" class="bm-btn" aria-label="Basemap" title="Basemap" aria-haspopup="menu"
+                  aria-expanded="false" aria-controls="bm-pop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12 9.5 5 9.5-5"/><path d="m2.5 16 9.5 5 9.5-5"/></svg>
+          </button></div>
+        <div class="bm-pop" id="bm-pop" role="menu" aria-label="Basemap" hidden>
+          <div class="bm-h" aria-hidden="true">Basemap</div>
+          ${BASEMAPS.map((b) => `<button type="button" role="menuitemradio" data-base="${b}" aria-checked="false" tabindex="-1">
+            <span class="thumb" style="background:${BASE_THUMBS[b]}" aria-hidden="true"></span>${BASE_LABELS[b]}<span class="radio" aria-hidden="true"></span></button>`).join("")}
+        </div>`;
+      const btn = wrap.querySelector(".bm-btn"), pop = wrap.querySelector(".bm-pop");
+      const items = [...pop.querySelectorAll("[data-base]")];
+      const open = (focusCurrent) => {
+        pop.hidden = false; btn.setAttribute("aria-expanded", "true");
+        if (focusCurrent) (items.find((i) => i.dataset.base === base) || items[0]).focus();
+      };
+      const close = (refocus) => {
+        if (pop.hidden) return;
+        pop.hidden = true; btn.setAttribute("aria-expanded", "false");
+        if (refocus) btn.focus();
+      };
+      btn.addEventListener("click", (e) => (pop.hidden ? open(e.detail === 0) : close(false)));
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); open(true); }
+      });
+      items.forEach((it, i) => {
+        it.addEventListener("click", () => { setBase(it.dataset.base); close(true); });
+        it.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            items[(i + (e.key === "ArrowDown" ? 1 : items.length - 1)) % items.length].focus();
+          } else if (e.key === "Home") { e.preventDefault(); items[0].focus(); }
+          else if (e.key === "End") { e.preventDefault(); items[items.length - 1].focus(); }
+          else if (e.key === "Tab") close(false);
+        });
+      });
+      wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); close(true); } });
+      document.addEventListener("pointerdown", (e) => { if (!wrap.contains(e.target)) close(false); });
+      this.wrap = wrap;
+      return wrap;
+    }
+    onRemove() { this.wrap.remove(); }
+  }
+  map.addControl(new BasemapControl(), "top-right");
+  const syncBase = () => {
+    document.querySelectorAll(".bm-pop [data-base]").forEach((b) =>
+      b.setAttribute("aria-checked", String(b.dataset.base === base)));
+    syncSeg("bm", base);
+  };
+  syncBase();
+
+  // Overlays need both the style and the buildings; whichever arrives last adds them.
+  let styleReady = false;
+  map.on("style.load", () => { styleReady = true; hatchColor = null; addRain(); addOverlays(); });
+  // Empty rain tiles are not exported, so their 404s are expected: keep them out of the console.
+  // (The browser's own network log still lists them; a tile index from export-rain would avoid the
+  // requests.) Every other map error is logged as MapLibre does by default.
+  map.on("error", (e) => {
+    const err = e && e.error;
+    if (err && err.status === 404 && String(err.url || "").includes("/data/rain/")) return;
+    console.error(err || e);
+  });
+  function reloadStyle() { styleReady = false; map.setStyle(basemapUrl(), { diff: false }); }
+
+  // ---- Download the buildings with a progress indicator ------------------
+  const loader = $("loader"), bar = $("loader-bar");
+  loader.hidden = false;
+  const mb = (n) => (n / 1e6).toFixed(1).replace(/\.0$/, "") + " MB";
+  function showProgress(got, totalBytes) {
+    if (totalBytes > 0 && got <= totalBytes * 1.001) {
+      const p = Math.min(100, Math.round(100 * got / totalBytes));
+      bar.classList.remove("indet");
+      bar.firstElementChild.style.width = p + "%";
+      bar.setAttribute("aria-valuenow", String(p));
+      $("loader-s").textContent = `${mb(got)} of ${mb(totalBytes)} · ${p}%`;
+    } else {
+      bar.classList.add("indet");
+      bar.removeAttribute("aria-valuenow");
+      $("loader-s").textContent = `${mb(got)} received`;
+    }
+  }
+  async function fetchJsonWithProgress(url, expected) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error("missing buildings");
+    // Prefer the size from meta (bytes on disk = bytes after decoding); Content-Length only
+    // matches the decoded body when the response is not compressed.
+    const len = Number(r.headers.get("Content-Length")) || 0;
+    const encoded = (r.headers.get("Content-Encoding") || "identity") !== "identity";
+    const totalBytes = expected > 0 ? expected : (!encoded ? len : 0);
+    if (!r.body || !r.body.getReader) return r.json();
+    const reader = r.body.getReader();
+    const chunks = [];
+    let got = 0, last = 0;
+    showProgress(0, totalBytes);
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      got += value.length;
+      const now = performance.now();
+      if (now - last > 80) { showProgress(got, totalBytes); last = now; }
+    }
+    showProgress(got, totalBytes);
+    const all = new Uint8Array(got);
+    let o = 0;
+    for (const c of chunks) { all.set(c, o); o += c.length; }
+    $("loader-t").textContent = "Preparing map…";
+    await new Promise((res) => setTimeout(res, 0));  // let "Preparing" paint before parsing
+    return JSON.parse(new TextDecoder().decode(all));
+  }
+
+  // ---- Scenario table ----------------------------------------------------
+  // Sea view: the count is "reached by the sea" (meta.sea_reach); terrain view: ground below.
+  const tableCount = (s, i) => (seaView() ? seaCount(i, "sea_reached") : nExposed(s));
+  function renderTable() {
+    const maxN = Math.max(...S.map(tableCount), 1);
+    const unit = homes() ? "Homes" : "Buildings";
+    $("count-head").textContent = seaView() ? `${unit} reached` : unit;
+    $("count-head").title = seaView() ? "Reached by the sea (Havvand på Land)" : "Lowest ground below the level";
+    $("scenarios").innerHTML = S.map((s, i) => `
+      <tr class="row" tabindex="0" role="option" data-i="${i}"
+          aria-selected="${state.mode === "scenario" && i === state.sel}">
+        <td><span class="event">${esc(s.event)}</span><span class="horizon">${horizonLabel(s.horizon)}</span></td>
+        <td class="num">${s.level_m.toFixed(2)} m${seaView() ? `<span class="horizon" style="display:block">step ${stepText(s)}</span>` : ""}</td>
+        <td class="num">${fmt.format(tableCount(s, i))}<div class="bar"><i style="width:${100 * tableCount(s, i) / maxN}%"></i></div></td>
+      </tr>`).join("");
+    document.querySelectorAll(".row").forEach((r) => {
+      const pick = () => { stopPlay(); state.mode = "scenario"; state.sel = +r.dataset.i; update(); };
+      r.addEventListener("click", pick);
+      r.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+  }
+
+  const levelCount = (l) => (homes() ? l.n_exposed_homes : l.n_exposed);
+  // A named scenario at (about) the current step, for context in the counter.
+  function scenarioNear(v) {
+    const half = L.length > 1 ? (L[1].level_m - L[0].level_m) / 2 : 0.05;
+    return S.filter((s) => Math.abs(s.level_m - v) <= half + 1e-9)
+      .sort((a, b) => Math.abs(a.level_m - v) - Math.abs(b.level_m - v))[0] || null;
+  }
+
+  // Legend rows for the 0.4.0 classes. Counts are meta.sea_reach counts, never counted here.
+  const li = (sw, text, n, style = "") => `<li><span class="sw ${sw}"${style ? ` style="${style}"` : ""} aria-hidden="true"></span><span>${text}</span>` +
+    `${Number.isFinite(n) ? `<span class="n">${fmt.format(n)}</span>` : ""}</li>`;
+  const LBL = {
+    reached: "Reached by the sea",
+    low: "Low-lying, not reached by the sea",
+    na: "Not assessed: built over water (pier)",
+  };
+  function seaLegendTail(i, never) {
+    return (seaCount(i, "not_assessed_over_water") ? li("na", LBL.na, seaCount(i, "not_assessed_over_water")) : "") +
+      li("dry", never ? "Not reached in any scenario, ground above every level" : "Not reached, ground above the level", NaN) +
+      `<li class="src">Sea reach: ${esc(seaAttr)}</li>`;
+  }
+
+  function renderPanel() {
+    renderTabs();
+    syncSeg("mode", state.mode);
+    syncSeg("show", state.show);
+    syncSeg("basis", state.basis);
+    $("basis-ctl").hidden = !hasSea || state.mode === "level";
+    $("basis-note").textContent = state.basis === "sea"
+      ? "Main result: reached by the sea in Havvand på Land at the scenario level, rounded up to the next 0.1 m step."
+      : "Ground below the level (bathtub). Does not check whether the sea can reach it.";
+    document.querySelector('[data-mode="first"]').textContent = hasSea && state.basis === "sea"
+      ? "First reached" : "First flooded";
+    renderTable();
+    const s = S[state.sel];
+    $("counter").hidden = state.mode !== "level" || rainView();
+    if (L.length && state.mode === "level" && !rainView()) $("adv-level").open = true;
+    if (L.length) {
+      const l = L[state.lvl], n = levelCount(l);
+      $("lvl").value = String(state.lvl);
+      $("lvl-out").textContent = lvText(l.level_m) + " m";
+      $("lvl").setAttribute("aria-valuetext",
+        `${lvText(l.level_m)} metres, ${fmt.format(n)} ${noun(n)} on ground below this level (terrain only)`);
+    }
+    if (rainView()) { renderRainPanel(); return; }
+    if (state.mode === "level") {
+      const l = L[state.lvl];
+      const n = levelCount(l);
+      $("headline").textContent = `${fmt.format(n)} ${noun(n)}`;
+      $("subline").textContent = `on ground below ${lvText(l.level_m)} m · ${pct(n)} of ${fmt.format(total())}. ` +
+        `Terrain only (sea connection not checked); the scenarios below mark the official levels`;
+      $("legend").innerHTML =
+        `<li><span class="sw" style="background:var(--exposed)"></span>Ground below ${lvText(l.level_m)} m (terrain only)</li>` +
+        protectedLegend() + `<li><span class="sw dry"></span>Ground at or above ${lvText(l.level_m)} m</li>`;
+      $("counter-n").textContent = fmt.format(n);
+      $("counter-t").innerHTML = `${noun(n)} on ground below <b>${esc(lvText(l.level_m))} m</b>`;
+      const near = scenarioNear(l.level_m);
+      $("counter-near").innerHTML = near
+        ? `<i></i>${esc(near.event)}, ${esc(horizonLabel(near.horizon).toLowerCase())}: ${near.level_m.toFixed(2)} m`
+        : "";
+    } else if (state.mode === "scenario" && seaView()) {
+      const i = state.sel, n = seaCount(i, "sea_reached");
+      $("headline").textContent = `${fmt.format(n)} ${noun(n)}`;
+      $("subline").textContent = `${pct(n)} of ${fmt.format(total())} reached by the sea · ` +
+        `${s.event}, ${horizonLabel(s.horizon).toLowerCase()} (${s.level_m.toFixed(2)} m, ` +
+        `Havvand på Land step ${stepText(s)})`;
+      $("legend").innerHTML =
+        li("reached", `${LBL.reached} at ${stepText(s)}`, n) +
+        li("low", `${LBL.low}: ground below ${s.level_m.toFixed(2)} m${meta.n_protected ? " or diked land below sea level" : ""}`, seaCount(i, "low_lying_unconnected")) +
+        seaLegendTail(i, false);
+    } else if (state.mode === "scenario") {
+      $("headline").textContent = `${fmt.format(nExposed(s))} ${noun(nExposed(s))}`;
+      $("subline").textContent = `${pct(nExposed(s))} of ${fmt.format(total())} exposed · ` +
+        `${s.event}, ${horizonLabel(s.horizon).toLowerCase()} (${s.level_m.toFixed(2)} m)`;
+      $("legend").innerHTML =
+        `<li><span class="sw" style="background:var(--exposed)"></span>Exposed (ground below ${s.level_m.toFixed(2)} m)</li>` +
+        protectedLegend() + `<li><span class="sw dry"></span>Not exposed</li>`;
+    } else if (seaView()) {
+      const i = S.length - 1, last = S[i], n = seaCount(i, "sea_reached");
+      $("headline").textContent = `${fmt.format(n)} ${noun(n)}`;
+      $("subline").textContent = `${pct(n)} reached by the sea in at least one scenario (up to the ` +
+        `${stepText(last)} step), coloured by the earliest horizon`;
+      $("legend").innerHTML = H.map((h, k) =>
+        `<li><span class="sw" style="background:var(--h${Math.min(k, 2)})"></span>First reached by the sea: ${horizonLabel(h).toLowerCase()}</li>`
+      ).join("") + li("low", `Low-lying${meta.n_protected ? " (incl. diked land below sea level)" : ""}, never reached by the sea in any scenario`, seaCount(i, "low_lying_unconnected")) +
+        seaLegendTail(i, true);
+    } else {
+      const last = S[S.length - 1];
+      $("headline").textContent = `${fmt.format(nExposed(last))} ${noun(nExposed(last))}`;
+      $("subline").textContent = `${pct(nExposed(last))} exposed in at least one scenario, ` +
+        `coloured by the earliest horizon that floods them`;
+      $("legend").innerHTML = H.map((h, i) =>
+        `<li><span class="sw" style="background:var(--h${Math.min(i, 2)})"></span>First flooded: ${horizonLabel(h).toLowerCase()}</li>`
+      ).join("") + protectedLegend() + `<li><span class="sw dry"></span>Not exposed in any scenario</li>`;
+    }
+    const np = homes() ? meta.n_protected_homes : meta.n_protected;
+    if (np && !seaView()) $("subline").textContent += ` · ${fmt.format(np)} more below sea level behind dikes, not counted`;
+  }
+
+  function protectedLegend() {
+    return meta.n_protected
+      ? `<li><span class="sw" style="background:var(--protected)"></span>Below sea level, behind dikes (not counted)</li>`
+      : "";
+  }
+
+  // ---- Exposure curve (inline SVG; displays meta.levels + meta.scenarios as exported) ----
+  const CW = 320, CH = 196, M = { l: 40, r: 14, t: 50, b: 24 };
+  const ROWS = [12, 25, 38];                    // label baselines above the plot
+  const measure = (() => {
+    const ctx = document.createElement("canvas").getContext("2d");
+    return (text, weight = 400) => {
+      ctx.font = `${weight} 10px ${getComputedStyle(document.body).fontFamily}`;
+      return ctx.measureText(text).width;
+    };
+  })();
+  const shortEvent = (e) => {
+    const m = /(\d+)[- ]year/i.exec(e);
+    return m ? m[1] + "y" : /bodil/i.test(e) ? "Bodil" : e.split(/\s+/)[0];
+  };
+  const shortLabel = (s) => `${shortEvent(s.event)} ${s.horizon}`;
+  // Label priority: per horizon its lowest and highest scenario, then the rest.
+  const labelOrder = (() => {
+    const first = [];
+    H.forEach((h) => {
+      const idx = S.map((s, i) => i).filter((i) => String(S[i].horizon) === String(h));
+      if (idx.length) first.push(idx[0], idx[idx.length - 1]);
+    });
+    const seen = new Set(first);
+    return [...seen, ...S.map((_, i) => i).filter((i) => !seen.has(i))];
+  })();
+  const niceStep = (max) => {
+    const raw = max / 3, p = 10 ** Math.floor(Math.log10(Math.max(raw, 1)));
+    return [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw) || 10 * p;
+  };
+
+  function curveGeometry() {
+    const x0 = L[0].level_m, x1 = L[L.length - 1].level_m;
+    // The curve passes through every exported count: the steps and the named scenarios.
+    const pts = L.map((l) => [l.level_m, levelCount(l)]);
+    S.forEach((s) => { if (s.level_m > x0 && s.level_m < x1 && !L.some((l) => Math.abs(l.level_m - s.level_m) < 1e-9)) pts.push([s.level_m, nExposed(s)]); });
+    pts.sort((a, b) => a[0] - b[0]);
+    const maxN = Math.max(1, ...pts.map((p) => p[1]));
+    const step = niceStep(maxN);
+    const yMax = Math.ceil(maxN / step) * step;
+    const px = (v) => M.l + (v - x0) / Math.max(x1 - x0, 1e-9) * (CW - M.l - M.r);
+    const py = (n) => CH - M.b - n / yMax * (CH - M.t - M.b);
+    return { x0, x1, pts, step, yMax, px, py };
+  }
+
+  function placeLabels(g, selIdx) {
+    const placed = [];
+    const gap = 4;
+    const overlaps = (a, b) => a[0] < b[1] + gap && b[0] < a[1] + gap;
+    for (const i of labelOrder) {
+      const s = S[i];
+      if (s.level_m < g.x0 || s.level_m > g.x1) continue;
+      const x = g.px(s.level_m), text = shortLabel(s);
+      const w = measure(text, i === selIdx ? 650 : 400);
+      let done = false;
+      for (let row = 0; row < ROWS.length && !done; row++) {
+        for (const anchor of ["middle", "start", "end"]) {
+          const iv = anchor === "middle" ? [x - w / 2, x + w / 2] : anchor === "start" ? [x - 3, x - 3 + w] : [x + 3 - w, x + 3];
+          if (iv[0] < 0 || iv[1] > CW) continue;
+          const clash = placed.some((p) =>
+            (p.row === row && overlaps(iv, p.iv)) ||
+            (p.row < row && p.x >= iv[0] - gap && p.x <= iv[1] + gap) ||   // its leader crosses us
+            (p.row > row && x >= p.iv[0] - gap && x <= p.iv[1] + gap));   // our leader crosses it
+          if (clash) continue;
+          const tx = anchor === "middle" ? x : anchor === "start" ? x - 3 : x + 3;
+          placed.push({ i, row, iv, x, tx, anchor, text });
+          done = true;
+          break;
+        }
+      }
+    }
+    return placed;
+  }
+
+  let hoverStep = null;
+  function renderChart() {
+    if (!L.length) return;
+    const g = curveGeometry();
+    const selIdx = state.mode === "scenario" ? state.sel : -1;
+    const unit = homes() ? "homes" : "buildings";
+    const out = [];
+    const first = L[0], lastL = L[L.length - 1];
+    const sample = L.filter((l, i) => i === 0 || i === L.length - 1 || Math.abs(l.level_m * 2 - Math.round(l.level_m * 2)) < 1e-6);
+    out.push(`<title id="curve-title">Exposure curve: ${unit} on ground below each water level</title>`);
+    out.push(`<desc id="curve-desc">Line chart of ${unit} whose lowest ground lies below a still-water level, from ` +
+      `${lvText(first.level_m)} to ${lvText(lastL.level_m)} m: ` +
+      sample.map((l) => `${fmt.format(levelCount(l))} at ${lvText(l.level_m)} m`).join(", ") +
+      `. Named scenarios are marked. Use the water-level slider above to change the level.</desc>`);
+    // Grid + y labels
+    for (let v = 0; v <= g.yMax + 1e-9; v += g.step) {
+      const y = g.py(v).toFixed(1);
+      out.push(`<line class="${v === 0 ? "axis" : "grid"}" x1="${M.l}" x2="${CW - M.r}" y1="${y}" y2="${y}"/>`);
+      out.push(`<text class="tick" x="${M.l - 6}" y="${y}" dy="3.5" text-anchor="end">${fmt.format(v)}</text>`);
+    }
+    // x labels at whole metres
+    for (let v = Math.ceil(g.x0); v <= g.x1 + 1e-9; v++) {
+      const x = g.px(v).toFixed(1);
+      out.push(`<line class="axis" x1="${x}" x2="${x}" y1="${CH - M.b}" y2="${CH - M.b + 3}"/>`);
+      out.push(`<text class="tick" x="${x}" y="${CH - M.b + 14}" text-anchor="middle">${v} m</text>`);
+    }
+    // Area + line
+    const d = g.pts.map((p, i) => `${i ? "L" : "M"}${g.px(p[0]).toFixed(1)},${g.py(p[1]).toFixed(1)}`).join("");
+    out.push(`<path class="area" d="${d}L${g.px(g.x1).toFixed(1)},${g.py(0).toFixed(1)}L${g.px(g.x0).toFixed(1)},${g.py(0).toFixed(1)}Z"/>`);
+    out.push(`<path class="line" d="${d}"/>`);
+    // Scenario points with labels (subset that fits; every point has a tooltip)
+    const labels = placeLabels(g, selIdx);
+    labels.forEach((p) => {
+      const s = S[p.i];
+      out.push(`<line class="sc-lead" x1="${p.x.toFixed(1)}" x2="${p.x.toFixed(1)}" y1="${ROWS[p.row] + 3}" y2="${(g.py(nExposed(s)) - 5).toFixed(1)}"/>`);
+      out.push(`<text class="sc-lab${p.i === selIdx ? " sel" : ""}" x="${p.tx.toFixed(1)}" y="${ROWS[p.row]}" text-anchor="${p.anchor}">${esc(p.text)}</text>`);
+    });
+    S.forEach((s, i) => {
+      if (s.level_m < g.x0 || s.level_m > g.x1) return;
+      out.push(`<circle class="sc-pt${i === selIdx ? " sel" : ""}" cx="${g.px(s.level_m).toFixed(1)}" cy="${g.py(nExposed(s)).toFixed(1)}" r="${i === selIdx ? 5 : 3.5}">` +
+        `<title>${esc(s.event)}, ${esc(horizonLabel(s.horizon).toLowerCase())}: ${s.level_m.toFixed(2)} m, ${fmt.format(nExposed(s))} ${unit}</title></circle>`);
+    });
+    // Hover crosshair
+    if (hoverStep !== null && hoverStep !== state.lvl) {
+      const x = g.px(L[hoverStep].level_m).toFixed(1);
+      out.push(`<line class="hv" x1="${x}" x2="${x}" y1="${M.t - 4}" y2="${CH - M.b}"/>`);
+    }
+    // Current level marker (solid in water-level mode)
+    const l = L[state.lvl], n = levelCount(l), x = g.px(l.level_m), y = g.py(n);
+    const on = state.mode === "level";
+    out.push(`<line class="mk-line${on ? "" : " off"}" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${M.t - 4}" y2="${CH - M.b}"/>`);
+    if (on) {
+      out.push(`<circle class="mk-dot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5"/>`);
+      // Up-left of the dot: the rising curve leaves that corner empty (right near the start).
+      const left = x > M.l + 50;
+      out.push(`<text class="mk-lab" x="${(x + (left ? -9 : 9)).toFixed(1)}" y="${Math.max(M.t + 8, y - 8).toFixed(1)}" text-anchor="${left ? "end" : "start"}">${fmt.format(n)}</text>`);
+    }
+    $("curve").innerHTML = out.join("");
+    const r = L[hoverStep ?? state.lvl];
+    $("curve-read").textContent = `${fmt.format(levelCount(r))} ${unit} below ${lvText(r.level_m)} m${hoverStep !== null ? " (click to set)" : " · click or drag the chart"}`;
+  }
+
+  // ---- Play / slider / chart interaction ---------------------------------
+  let timer = null, paused = false;   // paused: stopped by the Pause button, so Play resumes
+  const stepMs = () => (reduceMotion.matches ? 900 : Math.max(60, Math.round(10000 / Math.max(L.length - 1, 1))));
+  const ICONS = {
+    play: '<path d="M4 2.5v11l9.5-5.5z"/>',
+    pause: '<path d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/>',
+    replay: '<path d="M8 2.5a5.5 5.5 0 1 1-5.2 3.7l1.4.5A4 4 0 1 0 8 4v2.2L4.6 3.25 8 .3z"/>',
+  };
+  function syncPlay() {
+    if (!L.length) return;
+    const playing = timer !== null;
+    const atEnd = state.mode === "level" && state.lvl >= L.length - 1;
+    const resume = !playing && !atEnd && paused && state.mode === "level";
+    const kind = playing ? "pause" : atEnd ? "replay" : "play";
+    const text = playing ? "Pause" : atEnd ? "Replay" : resume ? "Resume" : "Play";
+    $("play-icon").innerHTML = ICONS[kind];
+    $("play-text").textContent = text;
+    $("play").setAttribute("aria-label", playing ? "Pause the rising water level"
+      : `${text}: raise the water level step by step from ${resume ? "here" : lvText(L[0].level_m) + " m"} ` +
+        `to ${lvText(L[L.length - 1].level_m)} m`);
+    // Don't announce every step while playing.
+    $("summary").setAttribute("aria-live", playing ? "off" : "polite");
+  }
+  function stopPlay(pause = false) {
+    paused = pause;
+    if (timer === null) return;
+    clearInterval(timer); timer = null;
+    syncPlay();
+    writeHash();
+  }
+  function startPlay() {
+    // A fresh run (or a replay from the end) starts at the lowest step; a paused run resumes.
+    const resume = paused && state.mode === "level" && state.lvl < L.length - 1;
+    paused = false;
+    state.mode = "level";
+    if (!resume) state.lvl = 0;
+    update();
+    timer = setInterval(() => {
+      if (state.lvl >= L.length - 1) { stopPlay(); return; }
+      state.lvl += 1;
+      update();
+      if (state.lvl >= L.length - 1) stopPlay();
+    }, stepMs());
+    syncPlay();
+  }
+  function setLevel(k) {
+    k = Math.max(0, Math.min(L.length - 1, k));
+    if (k === state.lvl && state.mode === "level") return;
+    state.lvl = k; state.mode = "level";
+    update();
+  }
+
+  if (L.length) {
+    document.querySelector('[data-mode="level"]').hidden = false;
+    $("adv-level").hidden = false;
+    // Closing "Advanced: any water level" leaves the water-level view.
+    $("adv-level").addEventListener("toggle", () => {
+      if (!$("adv-level").open && state.mode === "level") { stopPlay(); state.mode = "scenario"; update(); }
+    });
+    const slider = $("lvl");
+    slider.max = String(L.length - 1);
+    slider.value = String(state.lvl);
+    $("lvl-min").textContent = lvText(L[0].level_m) + " m";
+    $("lvl-max").textContent = lvText(L[L.length - 1].level_m) + " m";
+    slider.addEventListener("input", () => { stopPlay(); setLevel(+slider.value); });
+    $("play").addEventListener("click", () => (timer !== null ? stopPlay(true) : startPlay()));
+
+    const svg = $("curve");
+    const stepAt = (e) => {
+      const r = svg.getBoundingClientRect();
+      const vx = (e.clientX - r.left) / r.width * CW;
+      const x0 = L[0].level_m, x1 = L[L.length - 1].level_m;
+      const v = x0 + (vx - M.l) / (CW - M.l - M.r) * (x1 - x0);
+      return nearestStep(Math.max(x0, Math.min(x1, v)));
+    };
+    let dragging = false;
+    svg.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      dragging = true;
+      svg.setPointerCapture(e.pointerId);
+      stopPlay();
+      hoverStep = null;
+      setLevel(stepAt(e));
+      renderChart();
+    });
+    svg.addEventListener("pointermove", (e) => {
+      if (dragging) { setLevel(stepAt(e)); return; }
+      if (e.pointerType !== "mouse") return;
+      const k = stepAt(e);
+      if (k !== hoverStep) { hoverStep = k; renderChart(); }
+    });
+    const endDrag = () => { dragging = false; };
+    svg.addEventListener("pointerup", endDrag);
+    svg.addEventListener("pointercancel", endDrag);
+    svg.addEventListener("pointerleave", () => { if (hoverStep !== null) { hoverStep = null; renderChart(); } });
+  }
+
+  // ---- Shareable URL state -----------------------------------------------
+  let hashTimer = null;
+  function hashString() {
+    const p = new URLSearchParams();
+    p.set("mode", state.mode);
+    if (state.mode === "scenario") p.set("scenario", S[state.sel].id);
+    if (state.mode === "level" && L.length) p.set("level", lvText(levelM()));
+    if (hasHomes) p.set("show", state.show);
+    if (hasSea && state.basis !== "sea" && state.mode !== "level") p.set("basis", state.basis);
+    const addr = state.selected || pendingAddr;
+    if (addr) p.set("addr", addr);
+    if (base !== "map") p.set("basemap", base);
+    if (state.theme !== "auto") p.set("theme", state.theme);
+    if (hasRainTab && state.hz === "rain") {
+      p.set("hz", "rain");
+      if (state.rainEv) p.set("rainev", state.rainEv);
+      if (hasRain && !state.rainWater) p.set("water", "0");
+    }
+    return "#" + p.toString();
+  }
+  function flushHash() {
+    clearTimeout(hashTimer); hashTimer = null;
+    const h = hashString();
+    if (location.hash !== h) {
+      try { history.replaceState(history.state, "", h); } catch (_) {}
+    }
+  }
+  // Debounced: dragging or playing would otherwise call replaceState many times a second.
+  function writeHash() { clearTimeout(hashTimer); hashTimer = setTimeout(flushHash, 300); }
+
+  $("copy-link").addEventListener("click", async () => {
+    flushHash();
+    const url = location.href;
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (_) {
+      const t = document.createElement("textarea");
+      t.value = url; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      try { ok = document.execCommand("copy"); } catch (_) { ok = false; }
+      t.remove();
+    }
+    $("copy-status").textContent = ok ? "Link copied" : "Copy failed: use the address bar";
+    setTimeout(() => { $("copy-status").textContent = ""; }, 2500);
+  });
+
+  // ---- Map layers --------------------------------------------------------
+  const isProtected = ["==", ["get", "p"], true];
+  const exposedAt = (rank) => ["<=", ["coalesce", ["get", "r"], 9999], rank];
+  const showFilter = () => (homes() ? ["==", ["get", "c"], "home"] : null);
+  const exposedAtLevel = (k) => ["<=", ["coalesce", ["get", "sl"], 9999], k];
+  // Method 0.4.0 (display logic on exported ranks, like `r`): at scenario rank k a building is
+  // over water (ow) -> not assessed; rs <= k -> reached by the sea; r <= k -> low-lying, not reached.
+  const overWater = ["==", ["coalesce", ["get", "ow"], 0], 1];
+  const reachedAt = (rank) => ["<=", ["coalesce", ["get", "rs"], 9999], rank];
+  const everReached = ["!=", ["coalesce", ["get", "rs"], -1], -1];
+  // Exact rule (mirrors status_from_map in apps/lavland/src/lavland/gold/status.py; rs/ow/r may be null):
+  //   ow -> not assessed; rs <= k -> reached; u -> unknown; r <= k or p -> low-lying; else not exposed.
+  const isUnknown = ["==", ["get", "u"], true];
+  const lowAt = (rank) => ["all", ["!", overWater], ["!", reachedAt(rank)], ["!", isUnknown],
+    ["any", exposedAt(rank), isProtected]];
+  const lowEver = ["all", ["!", overWater], ["!", everReached], ["!", isUnknown],
+    ["any", ["!=", ["coalesce", ["get", "r"], -1], -1], isProtected]];
+  const NONE = ["==", ["get", "id"], "\u0000"];   // matches nothing
+  const lowFilter = () => (!seaView() ? NONE : state.mode === "scenario" ? lowAt(state.sel) : lowEver);
+  // Horizon index of the lowest reaching scenario, for the first-reached ramp.
+  const rsHorizon = () => {
+    const m = ["match", ["coalesce", ["get", "rs"], -1]];
+    S.forEach((s, i) => m.push(i, Math.max(0, H.indexOf(s.horizon))));
+    m.push(-1);
+    return m;
+  };
+  function colorExpr() {
+    const ramp = [css("--h0"), css("--h1"), css("--h2")];
+    if (seaView()) {
+      if (state.mode === "scenario") {
+        return ["case", overWater, css("--na"), reachedAt(state.sel), css("--exposed"), isUnknown, css("--unknown"),
+          lowAt(state.sel), css("--low-fill"), css("--dry-fill")];
+      }
+      const match = ["match", rsHorizon()];
+      H.forEach((_, i) => match.push(i, ramp[Math.min(i, ramp.length - 1)]));
+      match.push(css("--dry-fill"));
+      return ["case", overWater, css("--na"), everReached, match, isUnknown, css("--unknown"),
+        lowEver, css("--low-fill"), css("--dry-fill")];
+    }
+    if (state.mode === "level") {
+      return ["case", ["get", "u"], css("--unknown"), isProtected, css("--protected"),
+        exposedAtLevel(state.lvl), css("--exposed"), css("--dry-fill")];
+    }
+    if (state.mode === "scenario") {
+      return ["case", ["get", "u"], css("--unknown"), isProtected, css("--protected"),
+        exposedAt(state.sel), css("--exposed"), css("--dry-fill")];
+    }
+    const match = ["match", ["coalesce", ["get", "h"], -1]];
+    H.forEach((_, i) => match.push(i, ramp[Math.min(i, ramp.length - 1)]));
+    match.push(css("--dry-fill"));
+    return ["case", ["get", "u"], css("--unknown"), isProtected, css("--protected"), match];
+  }
+  // "Wet" = drawn strongly (opaque fill, light outline, on top). In the sea view the low-lying
+  // class is drawn but kept secondary (pale fill + hatch layer), over-water buildings neutral.
+  const isWet = () => {
+    if (seaView()) {
+      return ["all", ["!", overWater], state.mode === "scenario" ? reachedAt(state.sel) : everReached];
+    }
+    return ["any", isProtected, state.mode === "scenario"
+      ? exposedAt(state.sel)
+      : state.mode === "level" ? exposedAtLevel(state.lvl)
+      : ["!=", ["coalesce", ["get", "h"], -1], -1]];
+  };
+  const both = (f) => (showFilter() ? ["all", showFilter(), f] : f);
+
+  // Diagonal hatch for "low-lying, not reached" (a pattern, not only a colour). Images go with
+  // the style, so it is (re)added after every style load and when the theme colour changes.
+  let hatchColor = null;
+  function ensureHatch() {
+    const col = css("--low-line");
+    if (map.hasImage("hatch-low") && col === hatchColor) return;
+    const dpr = Math.min(2, Math.ceil(window.devicePixelRatio || 1));
+    const n = 8 * dpr, c = document.createElement("canvas");
+    c.width = c.height = n;
+    const g = c.getContext("2d");
+    g.strokeStyle = col; g.lineWidth = 1.6 * dpr; g.lineCap = "square";
+    g.beginPath();
+    for (const o of [-n, 0, n]) { g.moveTo(o, n); g.lineTo(o + n, 0); }
+    g.stroke();
+    const img = g.getImageData(0, 0, n, n);
+    if (map.hasImage("hatch-low")) map.removeImage("hatch-low");
+    map.addImage("hatch-low", img, { pixelRatio: dpr });
+    hatchColor = col;
+  }
+
+  function paint() {
+    ensureHatch();
+    map.setPaintProperty("bld-sel", "line-color", css("--select"));
+    map.setFilter("bld-sel", ["in", ["get", "id"], ["literal", state.highlight]]);
+    if (rainView()) { paintRain(); return; }
+    map.setPaintProperty("bld-na", "line-opacity", 1);
+    map.setFilter("bld-na", both(seaView() ? overWater : NONE));
+    map.setPaintProperty("bld-fill", "fill-color", colorExpr());
+    map.setPaintProperty("bld-fill", "fill-opacity", ["case", isWet(), 0.92,
+      seaView() ? ["case", overWater, 0.85, lowFilter(), 0.9, 0.55] : 0.55]);
+    map.setPaintProperty("bld-line", "line-color", ["case", isWet(), css("--surface"),
+      seaView() ? ["case", lowFilter(), css("--low-line"), css("--dry-line")] : css("--dry-line")]);
+    map.setLayoutProperty("bld-fill", "fill-sort-key", ["case", isWet(), 1, 0]);
+    map.setFilter("bld-fill", showFilter());
+    map.setFilter("bld-line", showFilter());
+    map.setFilter("bld-hatch", both(lowFilter()));
+    map.setPaintProperty("bld-na", "line-color", css("--ink"));
+  }
+
+  // Cloudburst tab: colours from the decoded rain properties (rp/rt/rx, see applyRainState). Without
+  // usable results every building is drawn neutral, so no storm-surge colour shows under this tab.
+  function paintRain() {
+    const on = RR !== null && rainStateApplied, k = rainK();
+    const rx = ["coalesce", ["get", "rx"], 0];
+    const pool = ["<=", ["coalesce", ["get", "rp"], 9999], k];
+    const touch = ["<=", ["coalesce", ["get", "rt"], 9999], k];
+    map.setPaintProperty("bld-fill", "fill-color", on
+      ? ["case", ["==", rx, 1], css("--na"), ["==", rx, 2], css("--unknown"), pool, css("--rain"),
+        touch, css("--rain-soft"), css("--dry-fill")]
+      : css("--dry-fill"));
+    map.setPaintProperty("bld-fill", "fill-opacity", on
+      ? ["case", ["==", rx, 1], 0.85, pool, 0.92, touch, 0.9, 0.5] : 0.5);
+    map.setPaintProperty("bld-line", "line-color", on
+      ? ["case", pool, css("--rain-line"), touch, css("--rain"), css("--dry-line")] : css("--dry-line"));
+    map.setLayoutProperty("bld-fill", "fill-sort-key", 0);
+    map.setFilter("bld-fill", showFilter());
+    map.setFilter("bld-line", showFilter());
+    map.setFilter("bld-hatch", NONE);
+    map.setFilter("bld-na", showFilter());
+    map.setPaintProperty("bld-na", "line-opacity", on ? ["case", ["==", rx, 1], 1, 0] : 0);
+    map.setPaintProperty("bld-na", "line-color", css("--ink"));
+  }
+
+  function update() {
+    renderPanel();
+    renderChart();
+    syncPlay();
+    renderRain();
+    if (map.getLayer("bld-fill")) paint();
+    if (state.selected && pinned.isOpen()) pinned.setHTML(tipHtml(byId.get(state.selected).properties, { link: true }));
+    if (results.length && !list.hidden) renderResults();
+    writeHash();
+  }
+
+  document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.mode !== "level") stopPlay();
+    state.mode = b.dataset.mode; update();
+  }));
+  document.querySelectorAll("[data-show]").forEach((b) =>
+    b.addEventListener("click", () => { state.show = b.dataset.show; update(); }));
+  document.querySelectorAll("[data-basis]").forEach((b) =>
+    b.addEventListener("click", () => { state.basis = b.dataset.basis; update(); }));
+
+  // Method text for the 0.4.0 data (the static footer text is the terrain-only fallback).
+  if (hasSea) {
+    const near = Number(SR.near_m);
+    const nearText = Number.isFinite(near) ? `${near.toLocaleString("en-GB")} m` : "about 1 m";
+    $("method-note").innerHTML = "Main result: whether the sea reaches a building, from <em>Havvand på Land</em>, " +
+      "the official map of where the sea flows in over land at a given still-water level (0.1 m steps). " +
+      `A building counts as reached when flooded land lies within ${nearText} of its footprint at the scenario ` +
+      "level rounded up to the next step. Buildings whose lowest ground lies below the level but which the sea " +
+      "does not reach are shown hatched as “low-lying, not reached”: that is not the same as safe (rain, " +
+      "groundwater and drains are not modelled). Buildings on piers over the water (Bryggen) are not assessed: " +
+      "Havvand på Land shows no open sea. One harbour gauge level (Holbæk Havn) for the whole municipality; " +
+      "no waves, duration or dike breach. “Terrain only” and the water-level slider compare the lowest ground " +
+      "with the level and do not check the sea connection. “Homes” are buildings with a residential BBR use code.";
+    $("sea-attr").textContent = " Sea reach: " + seaAttr + ".";
+    $("method-short").textContent = `Main result: does the sea reach the building in Havvand på Land (flooded land within ${nearText} ` +
+      "of the footprint at the scenario level, rounded up to the next 0.1 m step)?";
+    $("level-note").hidden = false;
+    $("level-h-sub").textContent = "· terrain only";
+  }
+
+  // Theme or basemap switch swaps the style; overlays are re-added on style.load.
+  // diff: false forces a full reload so style.load always fires and our layers come back.
+  function onThemeChange() {
+    applyTheme();
+    update();
+    if (base === "map") reloadStyle();
+  }
+  dark.addEventListener("change", () => { if (state.theme === "auto") onThemeChange(); });
+  document.querySelectorAll("[data-th]").forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.th === state.theme) return;
+    const wasDark = isDark();
+    state.theme = b.dataset.th;
+    applyTheme();
+    update();
+    if (base === "map" && wasDark !== isDark()) reloadStyle();
+  }));
+  document.querySelectorAll("[data-bm]").forEach((b) => b.addEventListener("click", () => setBase(b.dataset.bm)));
+  // Phones: the panel is a bottom sheet; the handle expands or collapses it.
+  $("sheet-handle").addEventListener("click", () => {
+    const open = $("panel").dataset.expanded !== "true";
+    $("panel").dataset.expanded = String(open);
+    $("sheet-handle").setAttribute("aria-expanded", String(open));
+    $("sheet-handle").querySelector(".sr-only").textContent = open ? "Collapse the panel" : "Expand the panel";
+  });
+  function setBase(next) {
+    if (next === base || !BASEMAPS.includes(next)) return;
+    base = next;
+    try { localStorage.setItem("lavpunkt.basemap", base); } catch (_) {}
+    syncBase();
+    reloadStyle();
+    writeHash();
+  }
+
+  // Rain raster: below the roads and the buildings, so streets stay readable over the water
+  // areas; re-added after every style load like the other overlays. Hidden layers fetch no tiles.
+  // Tiles are versioned by the export time (like buildings.geojson); empty tiles are not
+  // written (their 404s are expected, see the map error handler), and `bounds` keeps requests
+  // inside the exported extent.
+  const RAIN_OPACITY = 0.8;
+  const rainBrightMin = () => (isDark() ? 0.22 : 0);   // lifts the darkest blue on dark basemaps
+  function addRain() {
+    if (!hasRain || !styleReady || map.getSource("rain")) return;
+    const src = {
+      type: "raster", tileSize: 256, minzoom: RAIN.min_zoom, maxzoom: RAIN.max_zoom,
+      tiles: [new URL(`data/rain/{z}/{x}/{y}.png?v=${encodeURIComponent(RAIN.generated_at)}`, location.href).href
+        .replace(/%7B/g, "{").replace(/%7D/g, "}")],
+    };
+    if (RAIN.bounds) src.bounds = RAIN.bounds;
+    map.addSource("rain", src);
+    const layers = map.getStyle().layers;
+    const before = (layers.find((l) => l["source-layer"] === "transportation") || {}).id ||
+      (map.getLayer("bld-fill") ? "bld-fill" : (layers.find((l) => l.type === "symbol") || {}).id);
+    map.addLayer({ id: "rain", type: "raster", source: "rain", minzoom: RAIN.min_zoom,
+      layout: { visibility: rainWaterOn() ? "visible" : "none" },
+      paint: { "raster-resampling": "nearest", "raster-fade-duration": 0, "raster-opacity": RAIN_OPACITY,
+        "raster-brightness-min": rainBrightMin() } }, before);
+  }
+  const rainView = () => hasRainTab && state.hz === "rain";
+  const rainWaterOn = () => hasRain && rainView() && state.rainWater;
+
+  // Legend swatch = the exported colour as the map draws it (opacity, dark-theme brightness lift).
+  function rainSwatch(rgba) {
+    const lo = rainBrightMin();
+    const ch = (c) => Math.round(255 * (lo + (c / 255) * (1 - lo)));
+    return `rgba(${ch(rgba[0])},${ch(rgba[1])},${ch(rgba[2])},${((rgba[3] / 255) * RAIN_OPACITY).toFixed(3)})`;
+  }
+
+  function renderRain() {
+    if (!hasRain) return;
+    $("rain-ctl").hidden = false;
+    $("rain-on").checked = state.rainWater;
+    $("rain-legend").hidden = !state.rainWater;
+    $("rain-legend").innerHTML = RAIN.steps.map((s) =>
+      `<li><span class="sw" style="background:${rainSwatch(s.rgba)}" aria-hidden="true"></span>` +
+      `<span>${esc(s.label)}</span><span class="n">${esc(fmt.format(s.rain_mm))} mm step</span></li>`).join("") +
+      `<li class="src">Darker: water collects already at the smaller event (and also in the bigger ones).</li>` +
+      `<li class="src">Rain: ${esc(RAIN.attribution)}</li>`;
+    const low = rainWaterOn() && map.getZoom() < RAIN.min_zoom - 1e-6;
+    $("rain-zoom").hidden = !low;
+    if (low) {
+      $("rain-zoom").innerHTML = `Water areas are visible from zoom ${RAIN.min_zoom}: zoom in to see them.` +
+        ` <button type="button" id="rain-zoom-in">Zoom in</button>`;
+      $("rain-zoom-in").addEventListener("click", () => {
+        $("rain-on").focus();                   // this button disappears once zoomed in
+        const opts = { zoom: RAIN.min_zoom + 0.5 };
+        if (reduceMotion.matches) map.jumpTo(opts); else map.easeTo(opts);
+      });
+    }
+    if (map.getLayer("rain")) {
+      map.setLayoutProperty("rain", "visibility", rainWaterOn() ? "visible" : "none");
+      map.setPaintProperty("rain", "raster-brightness-min", rainBrightMin());
+    }
+  }
+
+  if (hasRain) {
+    $("rain-attr").textContent = " Rain: " + RAIN.attribution + ".";
+    $("rain-on").addEventListener("change", (e) => { state.rainWater = e.target.checked; update(); });
+    let lowZoom = null;
+    map.on("zoomend", () => {
+      const now = map.getZoom() < RAIN.min_zoom - 1e-6;
+      if (now !== lowZoom) { lowZoom = now; renderRain(); }
+    });
+  }
+
+  // ---- Per-building rain results (lazy) ------------------------------------------------------
+  // results.json is versioned by the gold run it was built from and the map export time, so a new
+  // export never pairs with a stale cached copy (it is rewritten on every export-rain).
+  function validResults(d) {
+    if (!d || typeof d !== "object" || d.format !== 1) return null;
+    if (d.gold_run_id !== RRM.gold_run_id) return null;
+    // Built for this building set: either the rain run's own count, or reconciled to it (CI refetches
+    // the buildings; units added since the rain run are in d.unknown, counts stay the rain run's).
+    const nFor = d.reconciled && Number.isFinite(d.reconciled.of) ? d.reconciled.of : d.n_buildings;
+    if (Number.isFinite(meta.n_buildings) && Number.isFinite(nFor) && nFor !== meta.n_buildings) return null;
+    const evOk = Array.isArray(d.events) && d.events.length > 0 && d.events.every((e) => e && typeof e.id === "string" &&
+      typeof e.event === "string" && Number.isFinite(e.rain_mm) && Number.isFinite(e.step_mm));
+    const isMap = (o) => o && typeof o === "object" && !Array.isArray(o);
+    const cOk = evOk && isMap(d.counts) && d.events.every((e) => isMap(d.counts[e.id]) && isMap(d.counts[e.id].all) &&
+      ["rain_pooling", "small_hollow_only", "not_exposed"].every((c) => Number.isFinite(d.counts[e.id].all[c])));
+    if (!cOk || !isMap(d.pool) || !isMap(d.touch) || !Array.isArray(d.over_water) || !Array.isArray(d.unknown)) return null;
+    const rule = isMap(d.rule) ? d.rule : {};
+    return {
+      events: d.events, counts: d.counts, pool: d.pool, touch: d.touch,
+      overWater: new Set(d.over_water.map(String)), unknown: new Set(d.unknown.map(String)),
+      area: Number.isFinite(rule.min_component_area_m2) ? rule.min_component_area_m2 : null,
+      near: Number.isFinite(rule.near_m) ? rule.near_m : null,
+      attribution: typeof rule.attribution === "string" && rule.attribution.trim() ? rule.attribution.trim() : RAIN_ATTR_DEFAULT,
+    };
+  }
+  function loadRainResults() {
+    if (rrState !== "idle") return;
+    rrState = "loading";
+    const v = encodeURIComponent(`${RRM.gold_run_id}.${meta.generated_at}`);
+    fetch(`data/rain/results.json?v=${v}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(validResults)
+      .catch(() => null)
+      .then((d) => {
+        RR = d;
+        rrState = d ? "ready" : "failed";
+        if (!d) console.warn("data/rain/results.json is missing or does not match this export: no per-building rain");
+        else if (!d.events.some((e) => e.id === state.rainEv)) state.rainEv = d.events[0].id;
+        applyRainState();
+        update();
+      });
+  }
+  const rainK = () => (RR ? Math.max(0, RR.events.findIndex((e) => e.id === state.rainEv)) : 0);
+  // Decoding contract (mirrors decode() in apps/lavland/src/lavland/export/rain_results.py): a lookup, not a rule.
+  function rainStatus(id, k) {
+    if (!RR) return null;
+    if (RR.overWater.has(id)) return "not_assessed_over_water";
+    if (RR.unknown.has(id)) return "unknown";
+    const p = RR.pool[id], t = RR.touch[id];
+    if (p !== undefined && p <= k) return "rain_pooling";
+    if (t !== undefined && t <= k) return "small_hollow_only";
+    return "not_exposed";
+  }
+  // The same lookup on the map: per-building values go into the building properties once (rp, rt,
+  // rx) and the source is re-set; the colour expressions only compare them with the chosen event
+  // index. Not feature state: MapLibre re-applies every state on the main thread for each new
+  // tile, so ~40k states made zooming in the Cloudburst tab stutter (100-400 ms frames).
+  let rainStateApplied = false;
+  function applyRainState() {
+    if (!RR || rainStateApplied || !buildings) return;
+    for (const f of buildings.features) {
+      const p = f.properties, id = String(p.id);
+      const rp = RR.pool[id], rt = RR.touch[id];
+      p.rp = rp === undefined ? null : rp;
+      p.rt = rt === undefined ? null : rt;
+      p.rx = RR.overWater.has(id) ? 1 : RR.unknown.has(id) ? 2 : null;
+    }
+    rainStateApplied = true;
+    const src = map.getSource("buildings");
+    if (src) src.setData(buildings);   // without a source yet, addLayers() uses these properties
+    if (map.getLayer("bld-fill")) paint();
+  }
+  const areaText = () => `${fmt.format(RR && RR.area !== null ? RR.area : 400)} m²`;
+  const rainNearText = () => `${(RR && RR.near !== null ? RR.near : 0.8).toLocaleString("en-GB")} m`;
+  const RAIN_LBL = {
+    rain_pooling: () => `Rain collects in a hollow of ${areaText()} or more by the building`,
+    small_hollow_only: () => `Only a smaller hollow (under ${areaText()}), e.g. basement steps or a ramp`,
+    not_exposed: () => `No hollow of ${areaText()} or more by the building`,
+    not_assessed_over_water: () => LBL.na,
+    unknown: () => "Unknown (no terrain data)",
+  };
+  const RAIN_SW = { rain_pooling: "rain-pool", small_hollow_only: "rain-small", not_exposed: "dry",
+    not_assessed_over_water: "na", unknown: "unknown" };
+
+  let rainMore = false;
+  $("rain-more").addEventListener("click", () => { rainMore = !rainMore; renderRainTable(); });
+  function renderRainTable() {
+    const sec = $("rain-events-sec");
+    sec.hidden = !RR;
+    if (!RR) return;
+    const useHomes = homes() && RR.events.every((e) => RR.counts[e.id].homes);
+    const cnt = (e) => (useHomes ? RR.counts[e.id].homes : RR.counts[e.id].all).rain_pooling;
+    const maxN = Math.max(...RR.events.map(cnt), 1);
+    const k = rainK();
+    // The report's events by default; the others behind "More events (n)". A hidden event that is
+    // selected (e.g. from the URL) opens the list.
+    const extra = RR.events.map((e, i) => (e.in_report === false ? i : -1)).filter((i) => i >= 0);
+    if (extra.includes(k)) rainMore = true;
+    $("rain-more").hidden = extra.length === 0;
+    $("rain-more").setAttribute("aria-expanded", String(rainMore));
+    $("rain-more-t").textContent = rainMore ? "Fewer events" : `More events (${extra.length})`;
+    $("rain-count-head").textContent = useHomes ? "Homes" : "Buildings";
+    $("rain-count-head").title = `By a hollow of ${areaText()} or more`;
+    $("rain-events").innerHTML = RR.events.map((e, i) => `
+      <tr class="row" tabindex="0" role="option" data-k="${i}" aria-selected="${i === k}"${!rainMore && extra.includes(i) ? " hidden" : ""}>
+        <td><span class="event">${esc(e.event)}</span><span class="horizon">${horizonLabel(e.horizon)}</span></td>
+        <td class="num">${fmt.format(Math.round(e.rain_mm))} mm<span class="horizon" style="display:block">step ${fmt.format(e.step_mm)} mm</span></td>
+        <td class="num">${fmt.format(cnt(e))}<div class="bar"><i style="width:${100 * cnt(e) / maxN}%;background:var(--rain)"></i></div></td>
+      </tr>`).join("");
+    $("rain-events").querySelectorAll(".row").forEach((r) => {
+      const pick = () => { state.rainEv = RR.events[+r.dataset.k].id; update(); };
+      r.addEventListener("click", pick);
+      r.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); pick(); } });
+    });
+  }
+
+  function renderRainPanel() {
+    renderRainTable();
+    $("rain-na").hidden = rrState !== "off" && rrState !== "failed";
+    $("rain-bld-sec").hidden = !RR;
+    $("rain-note").hidden = !RR && rrState !== "loading";
+    if (RR) {
+      $("rain-note").textContent = `Rain collects in a Bluespot hollow of at least ${areaText()} within ${rainNearText()} of the ` +
+        "building. Gross rain: sewers, drains and infiltration are not included.";
+    }
+    if (rrState === "loading" || rrState === "idle") {
+      $("headline").textContent = "…";
+      $("subline").textContent = "Loading the cloudburst results…";
+      return;
+    }
+    if (!RR) {
+      $("headline").textContent = "Cloudburst";
+      $("subline").textContent = "Where rain can collect on the terrain: the official Bluespot water areas (zoom in to see them).";
+      return;
+    }
+    const k = rainK(), e = RR.events[k], c = RR.counts[e.id];
+    const useHomes = homes() && c.homes && Number.isFinite(c.homes.rain_pooling);
+    const src = useHomes ? c.homes : c.all;
+    const n = src.rain_pooling;
+    const nn = (x) => (useHomes ? (x === 1 ? "home" : "homes") : (x === 1 ? "building" : "buildings"));
+    $("headline").textContent = `${fmt.format(n)} ${nn(n)}`;
+    $("subline").textContent = `by a hollow of ${areaText()} or more · ${e.event}, ${horizonLabel(e.horizon).toLowerCase()} ` +
+      `(${fmt.format(Math.round(e.rain_mm))} mm, shown at the ${fmt.format(e.step_mm)} mm step)`;
+    const allOnly = (key) => (useHomes ? NaN : c.all[key]);
+    $("rain-bld-legend").innerHTML =
+      li("rain-pool", RAIN_LBL.rain_pooling(), n) +
+      li("rain-small", `${RAIN_LBL.small_hollow_only()}: a note, not exposure`, src.small_hollow_only) +
+      li("dry", RAIN_LBL.not_exposed(), allOnly("not_exposed")) +
+      (c.all.not_assessed_over_water ? li("na", LBL.na, allOnly("not_assessed_over_water")) : "") +
+      (c.all.unknown ? li("unknown", RAIN_LBL.unknown(), allOnly("unknown")) : "") +
+      `<li class="src">Rain: ${esc(RR.attribution)}</li>`;
+  }
+
+  // ---- Hazard tabs (WAI-ARIA tabs: arrows / Home / End move, the selected tab is the tab stop) ----
+  const TABS = [...document.querySelectorAll('[role="tab"][data-hz]')];
+  function renderTabs() {
+    $("tab-rain").hidden = !hasRainTab;
+    $("panel").dataset.hz = rainView() ? "rain" : "surge";
+    TABS.forEach((t) => {
+      const on = t.dataset.hz === (rainView() ? "rain" : "surge");
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      $(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+  function setHz(hz) {
+    if (hz === state.hz) return;
+    stopPlay();
+    state.hz = hz;
+    if (hz === "rain") loadRainResults();
+    update();
+  }
+  TABS.forEach((t, i) => {
+    t.addEventListener("click", () => setHz(t.dataset.hz));
+    t.addEventListener("keydown", (e) => {
+      const vis = TABS.filter((x) => !x.hidden);
+      const j = vis.indexOf(t);
+      let next = null;
+      if (e.key === "ArrowRight") next = vis[(j + 1) % vis.length];
+      else if (e.key === "ArrowLeft") next = vis[(j - 1 + vis.length) % vis.length];
+      else if (e.key === "Home") next = vis[0];
+      else if (e.key === "End") next = vis[vis.length - 1];
+      if (!next) return;
+      e.preventDefault();
+      setHz(next.dataset.hz);
+      next.focus();
+    });
+  });
+
+  let refMarker = null;
+  function addOverlays() {
+    if (!buildings || !styleReady || map.getSource("buildings")) return;
+    ensureHatch();
+    const layers = map.getStyle().layers;
+    // Hide the basemap's own buildings; ours carry the data.
+    layers.filter((l) => l["source-layer"] === "building")
+      .forEach((l) => map.setLayoutProperty(l.id, "visibility", "none"));
+    // Draw our layers below the first label layer so street/place names stay on top.
+    const beforeId = (layers.find((l) => l.type === "symbol") || {}).id;
+    const bb = meta.aoi.bbox;
+    const outline = meta.aoi.outline || { type: "Polygon", coordinates: [[
+      [bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]], [bb[0], bb[1]]]] };
+
+    map.addSource("buildings", { type: "geojson", data: buildings });
+    map.addSource("aoi", { type: "geojson", data: { type: "Feature", properties: {}, geometry: outline } });
+    map.addLayer({ id: "aoi", type: "line", source: "aoi",
+      paint: { "line-color": css("--muted"), "line-width": 1.5, "line-dasharray": [3, 2] } }, beforeId);
+    map.addLayer({ id: "bld-fill", type: "fill", source: "buildings" }, beforeId);
+    map.addLayer({ id: "bld-hatch", type: "fill", source: "buildings", filter: NONE,
+      paint: { "fill-pattern": "hatch-low" } }, beforeId);
+    map.addLayer({ id: "bld-line", type: "line", source: "buildings",
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.2, 17, 1] } }, beforeId);
+    map.addLayer({ id: "bld-na", type: "line", source: "buildings", filter: NONE,
+      paint: { "line-width": ["interpolate", ["linear"], ["zoom"], 13, 0.6, 17, 1.8], "line-dasharray": [2, 1.5] } }, beforeId);
+    map.addLayer({ id: "bld-sel", type: "line", source: "buildings",
+      paint: { "line-width": 3 } }, beforeId);
+    if (meta.reference_point && !refMarker) {
+      const el = document.createElement("div");
+      el.title = meta.reference_point.name;
+      el.style.cssText = "width:10px;height:10px;border-radius:50%;background:var(--ink);" +
+        "box-shadow:0 0 0 2px var(--surface)";
+      refMarker = new maplibregl.Marker({ element: el }).setLngLat(meta.reference_point.lonlat).addTo(map);
+    }
+    applyRainState();           // rain properties live in `buildings`, so a new source keeps them
+    paint();
+  }
+
+  // ---- Building details (hover, tap, search) -----------------------------
+  const byId = new Map();
+  const byAddress = new Map();
+  let index = [];
+  const collator = new Intl.Collator("da", { numeric: true, sensitivity: "base" });
+
+  function featureBounds(f) {
+    let w = 180, s = 90, e = -180, n = -90;
+    const walk = (c) => (typeof c[0] === "number"
+      ? (w = Math.min(w, c[0]), e = Math.max(e, c[0]), s = Math.min(s, c[1]), n = Math.max(n, c[1]))
+      : c.forEach(walk));
+    walk(f.geometry.coordinates);
+    return [[w, s], [e, n]];
+  }
+
+  const num = (v) => (v === undefined || v === null || v === "" ? null : +v);
+  const swatch = (cls, color) => `<span class="sw${cls ? " " + cls : ""}"${color ? ` style="background:${color}"` : ""}></span>`;
+  function rainTipHtml(p, link) {
+    const type = p.l ? esc(p.l) + (p.y ? ` · built ${esc(p.y)}` : "") : "Building type unknown";
+    let st = null, ev = null;
+    if (RR) { ev = RR.events[rainK()]; st = rainStatus(String(p.id), rainK()); }
+    const status = st ? RAIN_LBL[st]() : rrState === "loading" || rrState === "idle" ? "Loading the cloudburst result…"
+      : "Per-building rain result not available";
+    return `<div class="tip">
+      <div class="addr">${p.ad ? esc(p.ad) : "No registered address"}</div>
+      <div class="type">${type}</div>
+      <div class="st">${st ? swatch(RAIN_SW[st]) : ""}<span>${esc(status)}</span></div>
+      <dl>${ev ? `<dt>Event</dt><dd>${esc(ev.event)}, ${esc(horizonLabel(ev.horizon).toLowerCase())}</dd>` +
+        `<dt>Rain</dt><dd>${fmt.format(Math.round(ev.rain_mm))} mm <small>(${fmt.format(ev.step_mm)} mm step)</small></dd>` : ""}
+        <dt>Footprint</dt><dd>${fmt.format(+p.a)} m²</dd>
+      </dl>${link && reportsAvailable && p.ad ? `<a class="rep" href="report.html?id=${encodeURIComponent(p.id)}" lang="da">Se rapport (beta)</a>` : ""}</div>`;
+  }
+  function tipHtml(p, { link = false } = {}) {
+    if (rainView()) return rainTipHtml(p, link);
+    const r = num(p.r), z = num(p.z), y = num(p.y), sl = num(p.sl), rs = num(p.rs);
+    const ow = num(p.ow) === 1;
+    const lvlMode = state.mode === "level";
+    const s = lvlMode ? { level_m: levelM() } : S[state.sel];
+    const sea = seaView();
+    const prot = p.p === true || p.p === "true";
+    let status, sw;
+    const seaFirst = sea && (ow || (rs !== null && (state.mode === "first" || rs <= state.sel)));
+    if ((p.u === true || p.u === "true") && !seaFirst) { status = "Unknown (no terrain data)"; sw = swatch("", css("--unknown")); }
+    else if (sea && ow) {
+      status = "Not assessed: built over water (pier). Havvand på Land shows no open sea, so it cannot tell whether the sea reaches it";
+      sw = swatch("na");
+    } else if (sea && state.mode === "first") {
+      if (rs !== null) {
+        status = `First reached by the sea: ${S[rs].event.toLowerCase()}, ${horizonLabel(S[rs].horizon).toLowerCase()} (${stepText(S[rs])} step)`;
+        sw = swatch("", css(`--h${Math.min(Math.max(0, H.indexOf(S[rs].horizon)), 2)}`));
+      } else if (prot) { status = "Low-lying: below sea level behind dikes; not reached by the sea in any scenario"; sw = swatch("low"); }
+      else if (r !== null) { status = "Low-lying, but not reached by the sea in any scenario"; sw = swatch("low"); }
+      else { status = "Not reached by the sea in any scenario"; sw = swatch("dry"); }
+    } else if (sea) {
+      const step = stepText(s);
+      if (rs !== null && rs <= state.sel) { status = `Reached by the sea at ${step} (Havvand på Land step for ${s.level_m.toFixed(2)} m)`; sw = swatch("reached"); }
+      else if (prot) { status = `Low-lying: below sea level behind dikes; not reached by the sea at ${step}`; sw = swatch("low"); }
+      else if (r !== null && r <= state.sel) { status = `Low-lying: ground below ${s.level_m.toFixed(2)} m, but not reached by the sea at ${step}`; sw = swatch("low"); }
+      else { status = `Not reached by the sea at ${step}`; sw = swatch("dry"); }
+    } else if (prot) {
+      status = "Below sea level on drained land: protected by dikes and pumps, floods only if they fail";
+      sw = swatch("", css("--protected"));
+    }
+    else if (state.mode === "first") {
+      status = r === null ? "Not exposed in any scenario"
+        : `First flooded: ${S[r].event.toLowerCase()}, ${horizonLabel(S[r].horizon).toLowerCase()}`;
+      sw = swatch("", r === null ? css("--dry-fill") : css(`--h${Math.min(+p.h, 2)}`));
+    } else if (lvlMode) {
+      const wet = sl !== null && sl <= state.lvl;
+      status = `Ground ${wet ? "below" : "at or above"} ${s.level_m.toFixed(2)} m (terrain only)`;
+      sw = swatch("", wet ? css("--exposed") : css("--dry-fill"));
+    } else if (r !== null && r <= state.sel) { status = `Exposed at ${s.level_m.toFixed(2)} m`; sw = swatch("", css("--exposed")); }
+    else { status = `Not exposed at ${s.level_m.toFixed(2)} m`; sw = swatch("", css("--dry-fill")); }
+    const diff = z === null ? null : z - s.level_m;
+    const margin = diff === null ? "–" : `${diff >= 0 ? "+" : "−"}${Math.abs(diff).toFixed(2)} m`;
+    const type = p.l ? esc(p.l) + (y ? ` · built ${y}` : "") : "Building type unknown";
+    const ground = z === null ? "–" : prot && z > -0.005 ? "just below 0 m" : z.toFixed(2) + " m";
+    const top = S[S.length - 1];
+    const seaRow = hasSea && !ow ? `
+        <dt>Reached by the sea from</dt><dd>${rs === null ? "never (≤ " + stepText(top) + ")" : stepText(S[rs]) + ` <small>(${esc(shortLabel(S[rs]))})</small>`}</dd>` : "";
+    const rows = prot ? seaRow : `
+        <dt>Ground vs ${s.level_m.toFixed(2)} m</dt><dd>${margin}</dd>
+        <dt>${hasSea ? "Ground first below" : "First exposed at"}</dt><dd>${r === null ? "never (≤ " + top.level_m.toFixed(2) + " m)" : S[r].level_m.toFixed(2) + " m"}</dd>${seaRow}`;
+    return `<div class="tip">
+      <div class="addr">${p.ad ? esc(p.ad) : "No registered address"}</div>
+      <div class="type">${type}</div>
+      <div class="st">${sw}<span>${status}</span></div>
+      <dl>
+        <dt>Lowest ground</dt><dd>${ground}${num(p.zr) ? ` <small>(${num(p.zr)} m terrain)</small>` : ""}</dd>${rows}
+        <dt>Footprint</dt><dd>${fmt.format(+p.a)} m²</dd>
+      </dl>${link && reportsAvailable && p.ad ? `<a class="rep" href="report.html?id=${encodeURIComponent(p.id)}" lang="da">Se rapport (beta)</a>` : ""}</div>`;
+  }
+
+  // Report link only where per-address report data is deployed.
+  // Prefer an explicit flag in meta.json (no request); otherwise probe once in the background,
+  // so the map never waits for it.
+  let reportsAvailable = meta.reports === true;
+  if (typeof meta.reports !== "boolean") {
+    fetch("data/report/meta.json", { cache: "no-cache" })
+      .then((r) => { reportsAvailable = r.ok; })
+      .catch(() => {});
+  }
+
+  const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "290px" });
+  const pinned = new maplibregl.Popup({ closeButton: true, closeOnClick: false, offset: 12, maxWidth: "290px" });
+  pinned.on("close", () => {
+    state.selected = null; state.highlight = [];
+    if (map.getLayer("bld-sel")) paint();
+    writeHash();
+  });
+
+  function select(id, { fly = false, group = [id] } = {}) {
+    const f = byId.get(id);
+    if (!f) return;
+    state.selected = id;
+    state.highlight = group;
+    hover.remove();
+    const [[w, s], [e, n]] = featureBounds(f);
+    const center = [(w + e) / 2, (s + n) / 2];
+    if (fly) {
+      const zoom = Math.max(map.getZoom(), 18);
+      if (reduceMotion.matches) map.jumpTo({ center, zoom });
+      else map.flyTo({ center, zoom, speed: 1.6 });
+    }
+    pinned.setLngLat(center).setHTML(tipHtml(f.properties, { link: true })).addTo(map);
+    if (map.getLayer("bld-sel")) paint();
+    writeHash();
+  }
+
+  // addr in the URL: a building id, or an exact address (case-insensitive). Else ignored.
+  function resolveAddr(v) {
+    if (!v) return;
+    let id = null, group = null, ad = null;
+    if (byId.has(v)) {
+      id = v; ad = byId.get(v).properties.ad || null;
+      const entry = ad && index.find((x) => x.ad === ad);
+      group = entry && entry.ids.includes(v) ? entry.ids : [v];
+    } else {
+      const want = v.trim().toLowerCase();
+      const entry = index.find((x) => x.low === want);
+      if (entry) { id = entry.ids[0]; group = entry.ids; ad = entry.ad; }
+    }
+    if (id === null) return;
+    if (ad) q.value = ad;
+    select(id, { fly: true, group });
+  }
+
+  map.on("mousemove", "bld-fill", (e) => {
+    map.getCanvas().style.cursor = "pointer";
+    const p = e.features[0].properties;
+    if (p.id === state.selected) { hover.remove(); return; }
+    hover.setLngLat(e.lngLat).setHTML(tipHtml(p)).addTo(map);
+  });
+  map.on("mouseleave", "bld-fill", () => { map.getCanvas().style.cursor = ""; hover.remove(); });
+  map.on("click", "bld-fill", (e) => select(e.features[0].properties.id));
+
+  // ---- Address search (client-side; no external geocoder) ----------------
+  const q = $("q"), list = $("results");
+  let results = [], active = -1;
+
+  function search(text) {
+    const tokens = text.toLowerCase().split(/[\s,]+/).filter(Boolean);
+    if (!tokens.length) return [];
+    const hits = index.filter((x) => tokens.every((t) => x.low.includes(t)));
+    const first = tokens[0];
+    const exact = tokens.join(" ");  // "ahlgade 1" should rank "Ahlgade 1, ..." first
+    const score = (x) => (x.low.startsWith(exact + ",") ? 2 : 0) + (x.low.startsWith(first) ? 1 : 0);
+    hits.sort((a, b) => (score(b) - score(a)) || collator.compare(a.ad, b.ad));
+    return hits.slice(0, 8);
+  }
+  function statusFor(ids) {
+    if (rainView()) {
+      if (!RR) return "";
+      const st = ids.map((id) => rainStatus(String(id), rainK()));
+      return st.includes("rain_pooling") ? "rain collects" : st.includes("small_hollow_only") ? "small hollow" : "";
+    }
+    if (seaView()) {
+      const ps = ids.map((id) => byId.get(id).properties);
+      if (ps.some((p) => { const rs = num(p.rs); return rs !== null && (state.mode === "first" || rs <= state.sel); })) return "reached by the sea";
+      return ps.some((p) => num(p.ow) === 1) ? "not assessed" : "";
+    }
+    const exposed = ids.some((id) => {
+      const p = byId.get(id).properties;
+      if (state.mode === "level") { const sl = num(p.sl); return sl !== null && sl <= state.lvl; }
+      const r = num(p.r);
+      return r !== null && (state.mode === "first" || r <= state.sel);
+    });
+    return exposed ? (state.mode === "level" ? "below level" : "exposed") : "";
+  }
+  function renderResults() {
+    const open = q.value.trim().length > 0;
+    list.hidden = !open;
+    q.setAttribute("aria-expanded", String(open));
+    if (!open) return;
+    list.innerHTML = results.length
+      ? results.map((x, i) => `<li role="option" id="opt-${i}" data-i="${i}" aria-selected="${i === active}">
+          ${esc(x.ad)}<small>${statusFor(x.ids)}</small></li>`).join("")
+      : `<li class="none" role="option" aria-disabled="true">No address found in this area</li>`;
+    q.setAttribute("aria-activedescendant", active >= 0 ? `opt-${active}` : "");
+  }
+  function choose(i) {
+    const x = results[i];
+    if (!x) return;
+    q.value = x.ad;
+    results = []; active = -1; list.hidden = true; q.setAttribute("aria-expanded", "false");
+    select(x.ids[0], { fly: true, group: x.ids });
+  }
+  q.addEventListener("input", () => { results = search(q.value); active = results.length ? 0 : -1; renderResults(); });
+  q.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && results.length) { e.preventDefault(); active = (active + 1) % results.length; renderResults(); }
+    else if (e.key === "ArrowUp" && results.length) { e.preventDefault(); active = (active - 1 + results.length) % results.length; renderResults(); }
+    else if (e.key === "Enter") { e.preventDefault(); choose(active >= 0 ? active : 0); }
+    else if (e.key === "Escape") { list.hidden = true; q.setAttribute("aria-expanded", "false"); }
+  });
+  list.addEventListener("mousedown", (e) => {
+    const li = e.target.closest("li[data-i]");
+    if (li) { e.preventDefault(); choose(+li.dataset.i); }
+  });
+  q.addEventListener("blur", () => setTimeout(() => { list.hidden = true; q.setAttribute("aria-expanded", "false"); }, 120));
+
+  // A hand-edited hash (hashchange does not fire for our own replaceState).
+  window.addEventListener("hashchange", () => {
+    const p = readHash();
+    if (THEMES.includes(p.get("theme") || "auto") && (p.get("theme") || "auto") !== state.theme) {
+      const wasDark = isDark();
+      state.theme = p.get("theme") || "auto";
+      applyTheme();
+      if (base === "map" && wasDark !== isDark()) reloadStyle();
+    }
+    const nb = p.get("basemap") || "map";
+    if (BASEMAPS.includes(nb)) setBase(nb);
+    stopPlay();
+    applyHashState(p);
+    if (rainView()) loadRainResults();
+    const a = p.get("addr");
+    if (a && a !== state.selected && buildings) resolveAddr(a);
+    update();
+  });
+
+  // First render from meta alone; the map fills in when the buildings arrive.
+  if (rainView()) loadRainResults();
+  update();
+
+  try {
+    buildings = await fetchJsonWithProgress(
+      `data/buildings.geojson?v=${encodeURIComponent(meta.generated_at)}`, Number(meta.buildings_bytes) || 0);
+  } catch (e) {
+    $("loader-t").innerHTML = '<span class="err">Could not load the buildings</span>';
+    $("loader-s").textContent = "Reload the page to try again.";
+    bar.hidden = true;
+    return;
+  }
+
+  // Per-building lookup (id -> feature) and an address index for search. Several buildings
+  // can share one address (house + garage): one entry per address, primary building first
+  // (a home if any, else the largest footprint).
+  for (const f of buildings.features) {
+    const p = f.properties;
+    byId.set(p.id, f);
+    if (p.ad) (byAddress.get(p.ad) || byAddress.set(p.ad, []).get(p.ad)).push(p);
+  }
+  index = [...byAddress].map(([ad, ps]) => {
+    ps.sort((a, b) => ((b.c === "home") - (a.c === "home")) || (+b.a - +a.a));
+    return { ad, low: ad.toLowerCase(), ids: ps.map((p) => p.id) };
+  }).sort((a, b) => collator.compare(a.ad, b.ad));
+  q.disabled = false;
+  q.placeholder = "Search an address, e.g. Ahlgade 1";
+
+  addOverlays();
+  const addr = pendingAddr;
+  pendingAddr = null;
+  resolveAddr(addr);
+  writeHash();
+  const hideLoader = () => { loader.hidden = true; };
+  map.once("idle", hideLoader);
+  setTimeout(hideLoader, 8000);  // never leave the card up if idle is slow (e.g. tiles failing)
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lavland: stormflod og skybrud på din adresse</title>
+<meta name="description" content="Rapport for én adresse i Holbæk eller Odsherred Kommune: når havet bygningen ved stormflod, og samler regnvand sig ved den under skybrud?">
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="3" fill="#1d4e89"/><path d="M0 10q4-3 8 0t8 0v6H0z" fill="#90c2f0"/></svg>Lavland</a>
+  <a href="./">Kort</a>
+  <a href="bestil.html">Rapport</a>
+</header>
+<main>
+<h1>Hvad betyder stormflod og skybrud for din adresse?</h1>
+<p class="lead">En rapport for én bygning i Holbæk eller Odsherred Kommune, på dansk og bygget på officielle, offentlige data.
+  Til dig, der ejer en bolig eller overvejer at købe en.</p>
+
+<div class="buy">
+  <div data-when="open" hidden>
+    <p class="price" data-site="price">[udfyldes]</p>
+    <p><a class="btn" data-buy>Bestil rapport</a></p>
+    <p class="small">Du får rapporten som PDF på e-mail senest 2 hverdage efter betaling. Kan vi ikke levere,
+      får du pengene tilbage. Se <a href="vilkaar.html">handelsbetingelserne</a>, også om fortrydelsesret.</p>
+  </div>
+  <div data-when="closed">
+    <p><a class="btn" role="link" aria-disabled="true">Bestil rapport</a></p>
+    <p class="small">Salget er ikke åbnet endnu. Indtil da kan du bruge <a href="./">kortet</a> gratis.</p>
+  </div>
+</div>
+
+<p data-sample-block><a data-sample>Se et eksempel på en rapport</a></p>
+
+<h2>Det viser rapporten</h2>
+<ul>
+  <li><strong>Stormflod:</strong> om havet når bygningen ved en 20-års hændelse, en 50-års hændelse og en
+    100-års stormflod (i Holbæk svarer det til Bodil i 2013). Hver vist for i dag og 2120, og 20- og 50-års hændelserne også for 2070.</li>
+  <li><strong>Terræn:</strong> det laveste terræn ved bygningen sammenlignet med vandstandene.</li>
+  <li><strong>Skybrud:</strong> om regnvand kan samle sig i en større lavning ved bygningen, og om vand fra
+    omgivelserne løber tæt forbi.</li>
+  <li><strong>Bygningen:</strong> oplysninger fra BBR, blandt andet om der er registreret kælder.</li>
+  <li><strong>Metoden:</strong> kilder, version og begrænsninger, så du kan se, hvad resultatet bygger på.</li>
+</ul>
+
+<h2>Det viser rapporten ikke</h2>
+<ul>
+  <li>Den er en screening, ikke rådgivning og ikke en garanti for, at bygningen går fri eller bliver ramt.</li>
+  <li>Kloakker, dræn og nedsivning er ikke med i skybrudsberegningen.</li>
+  <li>Bølger, digebrud og hvor længe vandet står, er ikke med i stormflodsberegningen.</li>
+  <li>Grundvand og vandløb er ikke med. Kælder og gulvniveau indgår ikke i beregningen.</li>
+  <li>Den vurderer ikke skader, forsikring eller boligens værdi.</li>
+</ul>
+<p>For enkelte bygninger kan vi ikke give et svar om havet, for eksempel boliger bygget ud over vandet.
+  Det står i rapporten.</p>
+
+<h2>Hvor kommer tallene fra?</h2>
+<p>Havvand på Land, Bluespot, Flow og Danmarks Højdemodel fra DMI, Kort og Grunddata, bygninger fra GeoDanmark
+  samt BBR og Danmarks Adresseregister. Vandstandene er Kystdirektoratets, med ét målested for hver
+  kyststrækning: Holbæk, Hundested eller Havnebyen. Kortlagene er offentlige og kan ses gratis hos myndighederne. Rapporten samler dem
+  for én bygning og forklarer dem. Resultatet er vores bearbejdning og er ikke godkendt af myndighederne.</p>
+</main>
+<footer>
+  <p><span data-site="name">[udfyldes]</span> <span data-site="cvr" data-optional></span> · <span data-site-email>[udfyldes]</span></p>
+  <p><a href="privatliv.html">Privatlivspolitik</a> · <a href="vilkaar.html">Handelsbetingelser</a></p>
+</footer>
+</div>
+</body>
+</html>

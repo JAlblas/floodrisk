@@ -1,0 +1,99 @@
+{
+ "generated_at": "2026-12-25T16:17:40+00:00",
+ "build_key": "288fe9bd0299786a",
+ "source": "bluespot",
+ "fingerprint": "8c662d652bd3",
+ "attribution": "Bluespot ekstremregn, DMI, Kort og Grunddata, CC BY 4.0",
+ "min_zoom": 12,
+ "max_zoom": 16,
+ "steps": [
+  {
+   "rain_mm": 45,
+   "label": "20-year cloudburst, now (36 mm)",
+   "rgba": [
+    0,
+    109,
+    119,
+    215
+   ]
+  },
+  {
+   "rain_mm": 60,
+   "label": "100-year cloudburst, now (53 mm)",
+   "rgba": [
+    42,
+    157,
+    160,
+    185
+   ]
+  },
+  {
+   "rain_mm": 105,
+   "label": "100-year cloudburst, 2120 (98 mm)",
+   "rgba": [
+    148,
+    210,
+    204,
+    165
+   ]
+  }
+ ],
+ "tiles": 12010,
+ "bytes": 31429177,
+ "bounds": [
+  11.261323,
+  55.50247,
+  11.870806,
+  56.014486
+ ],
+ "flow": {
+  "generated_at": "2026-12-25T16:25:30+00:00",
+  "build_key": "ccefcfb3f635eacc",
+  "dir": "flow",
+  "source": "flow",
+  "fingerprint": "b7b5422e18f8",
+  "attribution": "Flow ekstremregn, DMI, Kort og Grunddata, CC BY 4.0",
+  "min_zoom": 13,
+  "max_zoom": 16,
+  "classes": [
+   {
+    "min_m2": 10000.0,
+    "label": "Catchment 1-10 ha",
+    "rgba": [
+     176,
+     120,
+     230,
+     230
+    ]
+   },
+   {
+    "min_m2": 100000.0,
+    "label": "Catchment 10-100 ha",
+    "rgba": [
+     124,
+     52,
+     204,
+     245
+    ]
+   },
+   {
+    "min_m2": 1000000.0,
+    "label": "Catchment 1 km² or more",
+    "rgba": [
+     72,
+     18,
+     140,
+     255
+    ]
+   }
+  ],
+  "tiles": 11841,
+  "bytes": 15261735,
+  "bounds": [
+   11.261323,
+   55.50247,
+   11.870806,
+   56.014486
+  ]
+ }
+}

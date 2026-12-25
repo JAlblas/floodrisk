@@ -1,0 +1,640 @@
+{
+ "generated_at": "2026-12-25T16:52:53+00:00",
+ "methodology_version": "0.9.0",
+ "run_id": "20261225T160711Z-7bfd5b96",
+ "run_at": "2026-12-25T16:07:11+00:00",
+ "config_hash": "7bfd5b961a3f3d451d9d0f363915d3266794fca2a362143dca607d0f5f8152ab",
+ "schema_version": "1.8.0",
+ "uncertainty_band_m": 0.1,
+ "aoi": "holbaek_odsherred",
+ "kommune": null,
+ "kommunekode": null,
+ "n_records": 154599,
+ "statuses": [
+  "exposed",
+  "not_exposed",
+  "unknown",
+  "protected"
+ ],
+ "classes": [
+  "sea_reached",
+  "behind_dike",
+  "low_lying_unconnected",
+  "not_assessed_over_water",
+  "not_exposed",
+  "unknown"
+ ],
+ "sea_reach": {
+  "source": "hpl",
+  "attribution": "Havvand på Land, DMI, Kort og Grunddata (tidl. Klimadatastyrelsen), CC BY 4.0",
+  "fingerprint": "231039a9e454",
+  "near_m": 0.8,
+  "steps": [
+   1.6,
+   1.7,
+   1.8,
+   1.9,
+   2.0,
+   2.1,
+   2.2,
+   2.4,
+   2.7,
+   2.8,
+   2.9,
+   3.0,
+   3.1
+  ],
+  "scenario_rule": "up",
+  "scenario_steps": {
+   "storm_surge_20y_now": 1.8,
+   "storm_surge_50y_now": 1.9,
+   "storm_surge_bodil_now": 2.0,
+   "storm_surge_20y_2070": 2.2,
+   "storm_surge_50y_2070": 2.4,
+   "storm_surge_20y_2120": 2.9,
+   "storm_surge_50y_2120": 3.0,
+   "storm_surge_bodil_2120": 3.1
+  },
+  "classes": [
+   "sea_reached",
+   "behind_dike",
+   "low_lying_unconnected",
+   "not_assessed_over_water",
+   "not_exposed",
+   "unknown"
+  ],
+  "depth": {
+   "edges_m": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+   ],
+   "bands": [
+    "lt_0.10",
+    "0.10_0.25",
+    "0.25_0.50",
+    "0.50_1.00",
+    "ge_1.00"
+   ]
+  },
+  "defences": [
+   {
+    "id": "lammefjord",
+    "name": "Lammefjord",
+    "crest_m": 2.9,
+    "crest_source": "Terrain model (DHM 0.4 m): lowest point 2.87 m at Gundestrup, E 663533 N 6184655; not surveyed on site",
+    "near_crest_band_m": 0.1,
+    "area_km2": 72.41,
+    "n_buildings": 8010,
+    "n_homes": 1390
+   },
+   {
+    "id": "nordkysten",
+    "name": "low land northwest of Nykøbing",
+    "crest_m": 2.0,
+    "crest_source": "Havvand på Land: first flooded at 2.0 m, over low ground near E 660609 N 6204021; not surveyed on site",
+    "near_crest_band_m": 0.1,
+    "area_km2": 3.81,
+    "n_buildings": 836,
+    "n_homes": 6
+   },
+   {
+    "id": "dragsholm",
+    "name": "Dragsholm",
+    "crest_m": 2.9,
+    "crest_source": "Havvand på Land: first flooded at 2.9 m; not surveyed on site",
+    "near_crest_band_m": 0.1,
+    "area_km2": 2.01,
+    "n_buildings": 36,
+    "n_homes": 6
+   }
+  ],
+  "counts": {
+   "storm_surge_20y_now": {
+    "all": {
+     "sea_reached": 3669,
+     "behind_dike": 7931,
+     "low_lying_unconnected": 1198,
+     "not_assessed_over_water": 4,
+     "not_exposed": 185769,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 327,
+     "behind_dike": 1182,
+     "low_lying_unconnected": 57,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33908,
+     "unknown": 0
+    }
+   },
+   "storm_surge_50y_now": {
+    "all": {
+     "sea_reached": 4533,
+     "behind_dike": 8021,
+     "low_lying_unconnected": 1126,
+     "not_assessed_over_water": 4,
+     "not_exposed": 184887,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 395,
+     "behind_dike": 1201,
+     "low_lying_unconnected": 47,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33831,
+     "unknown": 0
+    }
+   },
+   "storm_surge_bodil_now": {
+    "all": {
+     "sea_reached": 5330,
+     "behind_dike": 8072,
+     "low_lying_unconnected": 879,
+     "not_assessed_over_water": 4,
+     "not_exposed": 184286,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 465,
+     "behind_dike": 1220,
+     "low_lying_unconnected": 41,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33748,
+     "unknown": 0
+    }
+   },
+   "storm_surge_20y_2070": {
+    "all": {
+     "sea_reached": 8292,
+     "behind_dike": 7507,
+     "low_lying_unconnected": 1360,
+     "not_assessed_over_water": 4,
+     "not_exposed": 181408,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 567,
+     "behind_dike": 1246,
+     "low_lying_unconnected": 46,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33615,
+     "unknown": 0
+    }
+   },
+   "storm_surge_50y_2070": {
+    "all": {
+     "sea_reached": 8934,
+     "behind_dike": 7584,
+     "low_lying_unconnected": 1765,
+     "not_assessed_over_water": 4,
+     "not_exposed": 180284,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 639,
+     "behind_dike": 1267,
+     "low_lying_unconnected": 33,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33535,
+     "unknown": 0
+    }
+   },
+   "storm_surge_20y_2120": {
+    "all": {
+     "sea_reached": 25458,
+     "behind_dike": 40,
+     "low_lying_unconnected": 2203,
+     "not_assessed_over_water": 4,
+     "not_exposed": 170866,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 2241,
+     "behind_dike": 13,
+     "low_lying_unconnected": 49,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33171,
+     "unknown": 0
+    }
+   },
+   "storm_surge_50y_2120": {
+    "all": {
+     "sea_reached": 27331,
+     "behind_dike": 43,
+     "low_lying_unconnected": 2240,
+     "not_assessed_over_water": 4,
+     "not_exposed": 168953,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 2328,
+     "behind_dike": 13,
+     "low_lying_unconnected": 49,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33084,
+     "unknown": 0
+    }
+   },
+   "storm_surge_bodil_2120": {
+    "all": {
+     "sea_reached": 29645,
+     "behind_dike": 1,
+     "low_lying_unconnected": 1639,
+     "not_assessed_over_water": 4,
+     "not_exposed": 167282,
+     "unknown": 0
+    },
+    "homes": {
+     "sea_reached": 2407,
+     "behind_dike": 0,
+     "low_lying_unconnected": 48,
+     "not_assessed_over_water": 4,
+     "not_exposed": 33019,
+     "unknown": 0
+    }
+   }
+  }
+ },
+ "horizons": [
+  "now",
+  "2070",
+  "2120"
+ ],
+ "scenarios": [
+  {
+   "id": "storm_surge_20y_now",
+   "hazard": "storm_surge",
+   "event": "20-year storm surge",
+   "horizon": "now",
+   "return_period_years": 20,
+   "water_level_m": 1.72,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_50y_now",
+   "hazard": "storm_surge",
+   "event": "50-year storm surge",
+   "horizon": "now",
+   "return_period_years": 50,
+   "water_level_m": 1.85,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_bodil_now",
+   "hazard": "storm_surge",
+   "event": "100-year storm surge",
+   "horizon": "now",
+   "return_period_years": 100,
+   "water_level_m": 1.94,
+   "source": "Measured at Holbæk Dec 2013; now classed as ~100-year event"
+  },
+  {
+   "id": "storm_surge_20y_2070",
+   "hazard": "storm_surge",
+   "event": "20-year storm surge",
+   "horizon": "2070",
+   "return_period_years": 20,
+   "water_level_m": 2.18,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_50y_2070",
+   "hazard": "storm_surge",
+   "event": "50-year storm surge",
+   "horizon": "2070",
+   "return_period_years": 50,
+   "water_level_m": 2.31,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_20y_2120",
+   "hazard": "storm_surge",
+   "event": "20-year storm surge",
+   "horizon": "2120",
+   "return_period_years": 20,
+   "water_level_m": 2.84,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_50y_2120",
+   "hazard": "storm_surge",
+   "event": "50-year storm surge",
+   "horizon": "2120",
+   "return_period_years": 50,
+   "water_level_m": 2.97,
+   "source": "Kystdirektoratet via Holbæk Kommune klimatilpasningsstrategi (2025)"
+  },
+  {
+   "id": "storm_surge_bodil_2120",
+   "hazard": "storm_surge",
+   "event": "100-year storm surge",
+   "horizon": "2120",
+   "return_period_years": 100,
+   "water_level_m": 3.06,
+   "source": "Derived: 1.94 m + 1.12 m mean sea level rise by 2120"
+  }
+ ],
+ "sources": {
+  "dhm": {
+   "source": "dhm",
+   "dataset": "dhm_terraen",
+   "resolution_m": 0.4,
+   "observed": null,
+   "fetched_from": "2026-12-18",
+   "fetched_to": "2026-12-24",
+   "n_files": 543
+  },
+  "dhm_screen": {
+   "source": "dhm_screen",
+   "dataset": "dhm_terraen",
+   "resolution_m": 10.0,
+   "observed": null,
+   "fetched_from": "2026-12-18",
+   "fetched_to": "2026-12-24",
+   "n_files": 1119
+  },
+  "buildings": {
+   "source": "buildings",
+   "dataset": "geodkv_v001:bygning_current",
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-18",
+   "fetched_to": "2026-12-24",
+   "n_files": 1119
+  },
+  "bbr": {
+   "source": "bbr",
+   "dataset": "bbr_v001:bygning_current",
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-18",
+   "fetched_to": "2026-12-24",
+   "n_files": 1119
+  },
+  "dar": {
+   "source": "dar",
+   "dataset": null,
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-24",
+   "fetched_to": "2026-12-24",
+   "n_files": 680
+  },
+  "kommune": {
+   "source": "kommune",
+   "dataset": "dagi_v001:kommuneinddeling_current",
+   "resolution_m": null,
+   "observed": null,
+   "fetched_from": "2026-12-24",
+   "fetched_to": "2026-12-24",
+   "n_files": 1
+  },
+  "hpl": {
+   "source": "hpl",
+   "dataset": null,
+   "resolution_m": 0.4,
+   "observed": null,
+   "fetched_from": "2026-12-18",
+   "fetched_to": "2026-12-24",
+   "n_files": 7059
+  }
+ },
+ "source_lineage": {
+  "bbr": {
+   "fingerprint": "1f14dd6276fd",
+   "observed_at": "2026-12-24T12:39:23+00:00"
+  },
+  "bbr_etage": {
+   "fingerprint": "f59894ec65de",
+   "observed_at": "2026-12-24T12:42:11+00:00"
+  },
+  "bluespot": {
+   "fingerprint": "8c662d652bd3",
+   "observed_at": "2026-12-24T15:08:34+00:00"
+  },
+  "buildings": {
+   "fingerprint": "4eccb9d25596",
+   "observed_at": "2026-12-24T12:37:36+00:00"
+  },
+  "dar": {
+   "fingerprint": "26dc66a6756b",
+   "observed_at": "2026-12-24T12:39:57+00:00"
+  },
+  "dhm": {
+   "fingerprint": "3c9c321bb856",
+   "observed_at": "2026-12-24T12:36:57+00:00"
+  },
+  "dhm_screen": {
+   "fingerprint": "56b8204a91e5",
+   "observed_at": "2026-12-24T12:25:42+00:00"
+  },
+  "flow": {
+   "fingerprint": "b7b5422e18f8",
+   "observed_at": "2026-12-24T14:55:03+00:00"
+  },
+  "hpl": {
+   "fingerprint": "231039a9e454",
+   "observed_at": "2026-12-24T14:53:40+00:00"
+  },
+  "kommune": {
+   "fingerprint": "37cd9f6b9573",
+   "observed_at": "2026-12-24T12:25:24+00:00"
+  }
+ },
+ "shards": {
+  "hash": "sha256",
+  "input": "building id, utf-8",
+  "chars": 2,
+  "path": "{shard}.json",
+  "n_files": 256
+ },
+ "rain": {
+  "rule": {
+   "min_component_area_m2": 400.0,
+   "near_m": 0.8,
+   "attribution": "Bluespot ekstremregn, DMI, Kort og Grunddata, CC BY 4.0"
+  },
+  "events": [
+   {
+    "id": "pluvial_20y_now",
+    "event": "20-year cloudburst",
+    "horizon": "now",
+    "return_period_years": 20,
+    "rain_mm": 36.4,
+    "step_mm": 45,
+    "in_report": true
+   },
+   {
+    "id": "pluvial_100y_now",
+    "event": "100-year cloudburst",
+    "horizon": "now",
+    "return_period_years": 100,
+    "rain_mm": 53.0,
+    "step_mm": 60,
+    "in_report": true
+   },
+   {
+    "id": "pluvial_100y_2120",
+    "event": "100-year cloudburst",
+    "horizon": "2120",
+    "return_period_years": 100,
+    "rain_mm": 98.1,
+    "step_mm": 105,
+    "in_report": true
+   }
+  ],
+  "classes": [
+   "rain_pooling",
+   "small_hollow_only",
+   "not_exposed",
+   "not_assessed_over_water",
+   "unknown"
+  ],
+  "counts": {
+   "pluvial_20y_now": {
+    "all": {
+     "rain_pooling": 35636,
+     "small_hollow_only": 46769,
+     "not_assessed_over_water": 4,
+     "not_exposed": 116162,
+     "unknown": 0
+    },
+    "homes": {
+     "rain_pooling": 3742,
+     "small_hollow_only": 11699
+    }
+   },
+   "pluvial_100y_now": {
+    "all": {
+     "rain_pooling": 37706,
+     "small_hollow_only": 46051,
+     "not_assessed_over_water": 4,
+     "not_exposed": 114810,
+     "unknown": 0
+    },
+    "homes": {
+     "rain_pooling": 3984,
+     "small_hollow_only": 11602
+    }
+   },
+   "pluvial_100y_2120": {
+    "all": {
+     "rain_pooling": 40654,
+     "small_hollow_only": 45036,
+     "not_assessed_over_water": 4,
+     "not_exposed": 112877,
+     "unknown": 0
+    },
+    "homes": {
+     "rain_pooling": 4408,
+     "small_hollow_only": 11450
+    }
+   }
+  },
+  "gold_run_id": "20261225T160711Z-7bfd5b96",
+  "flow": {
+   "min_m2": 10000.0,
+   "near_m": 2.0,
+   "attribution": "Flow ekstremregn, DMI, Kort og Grunddata, CC BY 4.0",
+   "counts": {
+    "all": 10670,
+    "homes": 1900
+   }
+  }
+ },
+ "measures": {
+  "intro": "Her er tiltag, som boligejere med et lignende resultat typisk overvejer. Listen er valgt automatisk ud fra resultaterne ovenfor og oplysninger fra BBR. Den er ikke en vurdering af netop din bolig.",
+  "outro": "Typiske tiltag, ikke rådgivning. Priserne er vejledende, fra offentligt tilgængelige kilder læst i december 2026, og afhænger af bolig, jordbund og omfang. Indhent tilbud fra en fagperson, og spørg kommunen om tilladelse til nedsivning og terrænændringer. Lavland vurderer ikke, om et tiltag virker for din bolig, og siger intet om forsikring eller skader.",
+  "hazards": {
+   "surge": "stormflod",
+   "rain": "skybrud",
+   "flow": "vand fra omgivelserne"
+  },
+  "items": {
+   "M00": {
+    "problem": "",
+    "text": "Resultatet giver ikke anledning til særlige tiltag ud over almindelig vedligehold af tagrender og afløb.",
+    "price": "",
+    "trade": ""
+   },
+   "M01": {
+    "problem": "Kloakvand i kælderen",
+    "text": "Højvandslukke eller kontraventil på kælderens afløb. Bruges til at hindre, at kloakvand løber tilbage op gennem gulvafløb. Den stopper ikke vand, der løber ind ad døre og vinduer. Skal monteres af en autoriseret kloakmester.",
+    "price": "ca. 8.000–15.000 kr.; med toilet i kælderen ca. 30.000–40.000 kr.",
+    "trade": "Kloakmester"
+   },
+   "M02": {
+    "problem": "Vand ned i kælderen",
+    "text": "Forhøjet kant om lyskasser og kældernedgang, eller lukning af dem, så overfladevand ikke løber direkte ned mod kælderen.",
+    "price": "Indhent tilbud",
+    "trade": "Murer/tømrer"
+   },
+   "M03": {
+    "problem": "Vand ind ad døre og lave åbninger",
+    "text": "Mobile flodbarrierer eller sandsække, som sættes op foran døre og lave åbninger, når der er varslet stormflod.",
+    "price": "Indhent tilbud",
+    "trade": "Gør det selv"
+   },
+   "M04": {
+    "problem": "Vand gennem ydermuren",
+    "text": "Tætning af lave åbninger i ydermuren: ventiler, rørgennemføringer, kattelemme og dørbund.",
+    "price": "Indhent tilbud",
+    "trade": "Murer/tømrer"
+   },
+   "M05": {
+    "problem": "Lavt vand ved døren",
+    "text": "Hævet dørtrin eller en lav rampe ved indgangene, for at holde lavt vand ude ved døren.",
+    "price": "Indhent tilbud",
+    "trade": "Murer/tømrer"
+   },
+   "M06": {
+    "problem": "Regnvand tæt på huset",
+    "text": "Terrænregulering, så jorden skråner væk fra huset mod et sted på grunden, hvor vandet kan stå eller sive ned. Vandet må ikke ledes ind til naboen.",
+    "price": "Indhent tilbud",
+    "trade": "Anlægsgartner"
+   },
+   "M07": {
+    "problem": "Regnvand, der samler sig ved huset",
+    "text": "Faskine eller anden nedsivning af tagvand på grunden. Kræver tilladelse fra kommunen. Egner sig dårligt til lerjord og høj grundvandsstand.",
+    "price": "ca. 15.000–50.000 kr.",
+    "trade": "Kloakmester"
+   },
+   "M08": {
+    "problem": "Regnvand, der løber mod huset",
+    "text": "Regnbed, rende eller lav vold, der leder regnvand fra omkringliggende arealer uden om huset. Regnbede skal ligge mindst 5 m fra beboelse og kældre. Vandet må ikke ledes ind til naboen.",
+    "price": "Indhent tilbud",
+    "trade": "Anlægsgartner"
+   },
+   "M10": {
+    "problem": "Kloakvand i kælderen ved kraftig regn",
+    "text": "Resultatet giver ikke anledning til tiltag mod stormflod eller regnvand på terrænet. Huset har kælder ifølge BBR, og ved kraftig regn kan kloakvand presses op gennem kælderens afløb, også hvor terrænet ligger højt. Kloakken indgår ikke i beregningen. Spørg en autoriseret kloakmester, om et højvandslukke er relevant.",
+    "price": "ca. 8.000–15.000 kr.; med toilet i kælderen ca. 30.000–40.000 kr.",
+    "trade": "Kloakmester"
+   }
+  }
+ },
+ "questions": {
+  "intro": "Spørgsmål til sælger eller ejendomsmægler. De er valgt ud fra resultatet og BBR og siger ikke, at der er et problem.",
+  "items": {
+   "Q01": "Har der været vand i huset, kælderen eller på grunden? Hvornår, og hvad blev der gjort?",
+   "Q02": "Hvad siger tilstandsrapporten om fugt, afløb og dræn?",
+   "Q03": "Er der højvandslukke eller kontraventil på kælderens afløb, og hvornår er det sidst efterset?",
+   "Q04": "Er der kælder eller krybekælder under huset?",
+   "Q05": "Hvor løber regnvandet hen ved kraftig regn, og er der dræn, faskine eller pumpe på grunden?",
+   "Q06": "Har vandet nået huset ved tidligere stormfloder, fx Bodil i 2013?",
+   "Q07": "Spørg dit forsikringsselskab: Hvad dækker forsikringen ved skybrud, stormflod og opstigende kloakvand, og er der særlige vilkår for adressen?"
+  }
+ },
+ "comparison": {
+  "0306": {
+   "sea": "Havet når 356 af de 12.388 boliger i Odsherred Kommune (2,9 %) ved en 100-års stormflod i dag og 1.883 (15,2 %) ved en tilsvarende i 2120.",
+   "rain": "Ved et 100-års skybrud i dag kan vand samle sig ved 1.493 af de 12.388 boliger i Odsherred Kommune (12,1 %)."
+  },
+  "0316": {
+   "sea": "Havet når 109 af de 23.090 boliger i Holbæk Kommune (0,5 %) ved en 100-års stormflod i dag og 524 (2,3 %) ved en tilsvarende i 2120.",
+   "rain": "Ved et 100-års skybrud i dag kan vand samle sig ved 2.491 af de 23.090 boliger i Holbæk Kommune (10,8 %)."
+  }
+ }
+}

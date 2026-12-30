@@ -1,0 +1,28 @@
+{
+ "format": 1,
+ "generated_at": "2026-12-30T17:35:10+00:00",
+ "build_key": "73b63d005f283c06",
+ "min_zoom": 9,
+ "max_zoom": 15,
+ "exaggeration": 1.0,
+ "default_height_m": 3.0,
+ "terrain": {
+  "tiles": 7038,
+  "bytes": 72283055,
+  "bounds": [
+   11.232915,
+   55.498521,
+   11.902682,
+   56.014486
+  ],
+  "fine_res_m": 0.4,
+  "coarse_res_m": 10.0
+ },
+ "heights": {
+  "measured": 123826,
+  "floors": 31479,
+  "default": 43266,
+  "covered": 125956
+ },
+ "attribution": "DHM, DMI, Kort og Grunddata (tidl. Klimadatastyrelsen), CC BY 4.0"
+}

@@ -1,0 +1,50 @@
+{
+ "generated_at": "2026-12-25T16:25:30+00:00",
+ "build_key": "ccefcfb3f635eacc",
+ "dir": "flow",
+ "source": "flow",
+ "fingerprint": "b7b5422e18f8",
+ "attribution": "Flow ekstremregn, DMI, Kort og Grunddata, CC BY 4.0",
+ "min_zoom": 13,
+ "max_zoom": 16,
+ "classes": [
+  {
+   "min_m2": 10000.0,
+   "label": "Catchment 1-10 ha",
+   "rgba": [
+    176,
+    120,
+    230,
+    230
+   ]
+  },
+  {
+   "min_m2": 100000.0,
+   "label": "Catchment 10-100 ha",
+   "rgba": [
+    124,
+    52,
+    204,
+    245
+   ]
+  },
+  {
+   "min_m2": 1000000.0,
+   "label": "Catchment 1 km² or more",
+   "rgba": [
+    72,
+    18,
+    140,
+    255
+   ]
+  }
+ ],
+ "tiles": 11841,
+ "bytes": 15261735,
+ "bounds": [
+  11.261323,
+  55.50247,
+  11.870806,
+  56.014486
+ ]
+}

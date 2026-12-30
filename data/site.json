@@ -1,0 +1,13 @@
+{
+ "controller": {
+  "name": "Jasper Alblas",
+  "cvr": "",
+  "address": "Ved Skoven 7, Holbæk",
+  "email": "mail@jalblas.com"
+ },
+ "price_dkk": 149,
+ "payment_url": "",
+ "payment_provider": "",
+ "public_mode": false,
+ "sample_id": "1020621152"
+}
